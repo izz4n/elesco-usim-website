@@ -1,0 +1,918 @@
+{{- /*
+  Global Image Carousel & Lightbox Partial (`g-carousel` / `g-lightbox`)
+  Follows Popular's `g-*` BEM naming convention so it can be reused across
+  any section or forked theme without site-specific prefixes.
+
+  Usage in templates:
+    {{ partial "carousel.html" (dict "photos" .Params.photos "title" .Title) }}
+    {{ partial "carousel.html" (dict "photos" .Params.photos "title" .Title "interval" 4000) }}
+    {{ partial "carousel.html" (dict "photos" .Params.photos "title" .Title "interval" 0) }}
+    {{ partial "carousel.html" .Params.photos }}
+*/ -}}
+
+{{- $rawPhotos := slice -}}
+{{- $fallbackTitle := "Gallery image" -}}
+{{- $defaultInterval := 5000 -}}
+{{- if ne site.Params.carouselInterval nil -}}
+  {{- $defaultInterval = int site.Params.carouselInterval -}}
+{{- end -}}
+{{- $interval := $defaultInterval -}}
+
+{{- if reflect.IsSlice . -}}
+  {{- $rawPhotos = . -}}
+{{- else if reflect.IsMap . -}}
+  {{- $rawPhotos = .photos | default slice -}}
+  {{- $fallbackTitle = .title | default $fallbackTitle -}}
+  {{- if ne .interval nil -}}
+    {{- $interval = int .interval -}}
+  {{- end -}}
+{{- end -}}
+
+{{- /* Normalize items so both maps ({image, alt, caption}) and plain URL strings work */ -}}
+{{- $photos := slice -}}
+{{- range $rawPhotos -}}
+  {{- if reflect.IsMap . -}}
+    {{- with .image -}}
+      {{- $photos = $photos | append (dict
+        "image" .
+        "alt" ($.alt | default $fallbackTitle)
+        "caption" ($.caption | default $.alt | default $fallbackTitle)
+      ) -}}
+    {{- end -}}
+  {{- else if reflect.IsString . -}}
+    {{- $photos = $photos | append (dict
+      "image" .
+      "alt" $fallbackTitle
+      "caption" $fallbackTitle
+    ) -}}
+  {{- end -}}
+{{- end -}}
+
+{{- with $photos -}}
+{{- $count := len . -}}
+{{- $hasTimer := and (gt $count 1) (gt $interval 0) -}}
+<div
+  class="g-carousel"
+  data-carousel
+  data-interval="{{ $interval }}"
+  tabindex="0"
+  aria-label="Image carousel: {{ $fallbackTitle }}"
+>
+  <div class="g-carousel__stage">
+    {{- range $i, $photo := . -}}
+    {{- $src := $photo.image | relURL -}}
+    {{- $alt := $photo.alt -}}
+    {{- $caption := $photo.caption -}}
+    <figure
+      class="g-carousel__slide{{ if eq $i 0 }} is-active{{ end }}"
+      data-index="{{ $i }}"
+      data-src="{{ $src }}"
+      data-alt="{{ $alt }}"
+      data-caption="{{ $caption }}"
+    >
+      <img
+        src="{{ $src }}"
+        alt="{{ $alt }}"
+        data-lightbox-trigger
+        title="Click to enlarge"
+        {{ if ne $i 0 }}loading="lazy"{{ end }}
+      >
+    </figure>
+    {{- end -}}
+
+    <div class="g-carousel__hud">
+      <span class="g-carousel__counter" data-carousel-counter>1 / {{ $count }}</span>
+      {{- if $hasTimer -}}
+      <button
+        type="button"
+        class="g-carousel__toggle"
+        data-carousel-toggle
+        title="Pause slideshow"
+        aria-label="Pause slideshow"
+        aria-pressed="false"
+      >
+        <i class="fa-solid fa-pause" aria-hidden="true"></i>
+      </button>
+      {{- end -}}
+      <button
+        type="button"
+        class="g-carousel__expand"
+        data-lightbox-trigger
+        title="View full size"
+        aria-label="Open image in full-screen viewer"
+      >
+        <i class="fa-solid fa-up-right-and-down-left-from-center" aria-hidden="true"></i>
+      </button>
+    </div>
+
+    {{- if gt $count 1 -}}
+    <button type="button" class="g-carousel__nav g-carousel__nav--prev" data-carousel-prev aria-label="Previous image">
+      <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
+    </button>
+    <button type="button" class="g-carousel__nav g-carousel__nav--next" data-carousel-next aria-label="Next image">
+      <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+    </button>
+    {{- end -}}
+  </div>
+
+  <div class="g-carousel__caption">
+    <p data-carousel-caption>{{ (index . 0).caption }}</p>
+  </div>
+
+  {{- if gt $count 1 -}}
+  <div class="g-carousel__thumbs" role="tablist" aria-label="Select slide">
+    {{- range $i, $photo := . -}}
+    <button
+      type="button"
+      role="tab"
+      class="g-carousel__thumb{{ if eq $i 0 }} is-active{{ end }}"
+      data-carousel-thumb
+      data-index="{{ $i }}"
+      aria-label="Slide {{ add $i 1 }}"
+      aria-selected="{{ if eq $i 0 }}true{{ else }}false{{ end }}"
+    >
+      <img src="{{ $photo.image | relURL }}" alt="{{ $photo.alt }}" loading="lazy">
+    </button>
+    {{- end -}}
+  </div>
+  {{- end -}}
+</div>
+
+{{- /* Emit the shared Lightbox modal, CSS, and JS only once per page */ -}}
+{{- if not (page.Store.Get "gCarouselAssetsLoaded") -}}
+{{- page.Store.Set "gCarouselAssetsLoaded" true -}}
+
+<div
+  class="g-lightbox"
+  id="g-lightbox"
+  role="dialog"
+  aria-modal="true"
+  aria-label="Image viewer"
+  hidden
+>
+  <div class="g-lightbox__backdrop" data-lightbox-close></div>
+
+  <div class="g-lightbox__dialog">
+    <header class="g-lightbox__topbar">
+      <span class="g-lightbox__counter" id="g-lightbox-counter">1 / 1</span>
+      <button
+        type="button"
+        class="g-lightbox__close"
+        id="g-lightbox-close"
+        data-lightbox-close
+        aria-label="Close image viewer"
+      >
+        <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+      </button>
+    </header>
+
+    <div class="g-lightbox__viewport">
+      <button
+        type="button"
+        class="g-lightbox__nav g-lightbox__nav--prev"
+        id="g-lightbox-prev"
+        aria-label="Previous image"
+      >
+        <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
+      </button>
+
+      <figure class="g-lightbox__figure">
+        <img class="g-lightbox__img is-active" id="g-lightbox-img-a" alt="">
+        <img class="g-lightbox__img" id="g-lightbox-img-b" alt="" aria-hidden="true">
+      </figure>
+
+      <button
+        type="button"
+        class="g-lightbox__nav g-lightbox__nav--next"
+        id="g-lightbox-next"
+        aria-label="Next image"
+      >
+        <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+      </button>
+    </div>
+
+    <footer class="g-lightbox__caption">
+      <p id="g-lightbox-caption"></p>
+    </footer>
+  </div>
+</div>
+
+<style>
+  /* Carousel Container */
+  .g-carousel {
+    margin: var(--space-5, 2rem) 0;
+    border: 1px solid var(--border, #e2e8f0);
+    border-radius: var(--radius, 12px);
+    overflow: hidden;
+    background: var(--surface, #ffffff);
+    box-shadow: 0 10px 30px rgba(15, 23, 42, 0.06);
+    outline: none;
+  }
+
+  .g-carousel:focus-visible {
+    box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.35);
+  }
+
+  /* Main Stage */
+  .g-carousel__stage {
+    position: relative;
+    width: 100%;
+    height: clamp(280px, 54vw, 540px);
+    background: var(--surface-ink, #0b1f3a);
+    overflow: hidden;
+  }
+
+  .g-carousel__slide {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    pointer-events: none;
+    transform: scale(1.02);
+    transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1), transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    z-index: 1;
+  }
+
+  .g-carousel__slide.is-active {
+    opacity: 1;
+    pointer-events: auto;
+    transform: scale(1);
+    z-index: 2;
+  }
+
+  .g-carousel__slide img {
+    max-width: 100%;
+    max-height: 100%;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    display: block;
+    cursor: zoom-in;
+    user-select: none;
+  }
+
+  /* Top-Right HUD (Counter, Play/Pause & Lightbox Trigger) */
+  .g-carousel__hud {
+    position: absolute;
+    top: 0.9rem;
+    right: 0.9rem;
+    z-index: 3;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .g-carousel__counter,
+  .g-carousel__toggle,
+  .g-carousel__expand {
+    background: rgba(11, 31, 58, 0.74);
+    backdrop-filter: blur(8px);
+    color: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 999px;
+    font-size: 0.825rem;
+    font-weight: 600;
+    line-height: 1;
+  }
+
+  .g-carousel__counter {
+    padding: 0.48rem 0.85rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .g-carousel__toggle,
+  .g-carousel__expand {
+    width: 2.1rem;
+    height: 2.1rem;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background 0.2s ease, transform 0.2s ease;
+  }
+
+  .g-carousel__toggle:hover,
+  .g-carousel__expand:hover {
+    background: var(--primary, #0f3d68);
+    transform: scale(1.06);
+  }
+
+  /* Stage Previous / Next Arrows */
+  .g-carousel__nav {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 3;
+    width: 2.65rem;
+    height: 2.65rem;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    background: rgba(11, 31, 58, 0.74);
+    backdrop-filter: blur(8px);
+    color: #ffffff;
+    font-size: 0.95rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background 0.2s ease, transform 0.2s ease;
+  }
+
+  .g-carousel__nav:hover {
+    background: var(--primary, #0f3d68);
+    transform: translateY(-50%) scale(1.06);
+  }
+
+  .g-carousel__nav--prev { left: 0.9rem; }
+  .g-carousel__nav--next { right: 0.9rem; }
+
+  /* Caption Bar */
+  .g-carousel__caption {
+    padding: 0.95rem 1.25rem;
+    border-top: 1px solid var(--border, #e2e8f0);
+    background: var(--surface, #ffffff);
+  }
+
+  .g-carousel__caption p {
+    margin: 0;
+    color: var(--ink-900, #0f172a);
+    font-size: 0.95rem;
+    line-height: 1.5;
+  }
+
+  /* Thumbnail Filmstrip */
+  .g-carousel__thumbs {
+    display: flex;
+    gap: 0.6rem;
+    padding: 0.8rem 1.25rem 1rem;
+    background: var(--surface-alt, #f8fafc);
+    border-top: 1px solid var(--border, #e2e8f0);
+    overflow-x: auto;
+    scroll-behavior: smooth;
+  }
+
+  .g-carousel__thumb {
+    flex: 0 0 auto;
+    width: 82px;
+    height: 56px;
+    padding: 0;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 2px solid transparent;
+    opacity: 0.6;
+    cursor: pointer;
+    background: var(--surface-ink, #0b1f3a);
+    transition: opacity 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+  }
+
+  .g-carousel__thumb:hover {
+    opacity: 0.9;
+  }
+
+  .g-carousel__thumb.is-active {
+    opacity: 1;
+    border-color: var(--primary, #0f3d68);
+    transform: translateY(-1px);
+  }
+
+  .g-carousel__thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  /* Full-Screen Lightbox Modal */
+  .g-lightbox[hidden] {
+    display: none;
+  }
+
+  .g-lightbox {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    animation: gLightboxFadeIn 0.2s ease;
+  }
+
+  @keyframes gLightboxFadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  .g-lightbox__backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(7, 16, 30, 0.92);
+    backdrop-filter: blur(10px);
+  }
+
+  .g-lightbox__dialog {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    pointer-events: none;
+  }
+
+  .g-lightbox__topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1rem 1.5rem;
+    pointer-events: auto;
+  }
+
+  .g-lightbox__counter {
+    color: #f8fafc;
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    padding: 0.45rem 0.9rem;
+    border-radius: 999px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .g-lightbox__close {
+    width: 2.65rem;
+    height: 2.65rem;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    background: rgba(255, 255, 255, 0.12);
+    color: #ffffff;
+    font-size: 1.15rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background 0.2s ease, transform 0.2s ease;
+  }
+
+  .g-lightbox__close:hover {
+    background: rgba(255, 255, 255, 0.24);
+    transform: scale(1.06);
+  }
+
+  .g-lightbox__viewport {
+    position: relative;
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 4.5rem;
+    min-height: 0;
+  }
+
+  .g-lightbox__figure {
+    position: relative;
+    margin: 0;
+    width: min(92vw, 1400px);
+    height: 76vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: auto;
+  }
+
+  .g-lightbox__img {
+    position: absolute;
+    max-width: 100%;
+    max-height: 100%;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    border-radius: 8px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+    user-select: none;
+    opacity: 0;
+    transform: scale(1.02);
+    pointer-events: none;
+    transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1), transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .g-lightbox__img.is-active {
+    opacity: 1;
+    transform: scale(1);
+    pointer-events: auto;
+    z-index: 2;
+  }
+
+  .g-lightbox__nav {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 3;
+    width: 3rem;
+    height: 3rem;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    background: rgba(255, 255, 255, 0.14);
+    backdrop-filter: blur(8px);
+    color: #ffffff;
+    font-size: 1.1rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    pointer-events: auto;
+    transition: background 0.2s ease, transform 0.2s ease;
+  }
+
+  .g-lightbox__nav:hover {
+    background: rgba(255, 255, 255, 0.28);
+    transform: translateY(-50%) scale(1.06);
+  }
+
+  .g-lightbox__nav--prev { left: 1.25rem; }
+  .g-lightbox__nav--next { right: 1.25rem; }
+
+  .g-lightbox__caption {
+    padding: 1rem 1.5rem 1.4rem;
+    text-align: center;
+    pointer-events: auto;
+  }
+
+  .g-lightbox__caption p {
+    margin: 0 auto;
+    max-width: 48rem;
+    color: #f1f5f9;
+    font-size: 0.98rem;
+    line-height: 1.55;
+  }
+
+  @media (max-width: 640px) {
+    .g-carousel__nav {
+      width: 2.25rem;
+      height: 2.25rem;
+    }
+    .g-carousel__nav--prev { left: 0.55rem; }
+    .g-carousel__nav--next { right: 0.55rem; }
+    .g-carousel__thumb {
+      width: 66px;
+      height: 46px;
+    }
+    .g-lightbox__viewport {
+      padding: 0 0.75rem;
+    }
+    .g-lightbox__nav {
+      width: 2.5rem;
+      height: 2.5rem;
+    }
+    .g-lightbox__nav--prev { left: 0.65rem; }
+    .g-lightbox__nav--next { right: 0.65rem; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .g-carousel__slide,
+    .g-lightbox__img {
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  (function () {
+    const carousels = Array.from(document.querySelectorAll('[data-carousel]'));
+    if (!carousels.length) return;
+
+    // Shared Lightbox references
+    const lightbox = document.getElementById('g-lightbox');
+    const lbImgA = document.getElementById('g-lightbox-img-a');
+    const lbImgB = document.getElementById('g-lightbox-img-b');
+    const lbCaption = document.getElementById('g-lightbox-caption');
+    const lbCounter = document.getElementById('g-lightbox-counter');
+    const lbPrev = document.getElementById('g-lightbox-prev');
+    const lbNext = document.getElementById('g-lightbox-next');
+    const lbCloseBtn = document.getElementById('g-lightbox-close');
+
+    // Portal lightbox to <body> so `position: fixed` is never clipped by parent transforms/overflow
+    if (lightbox && lightbox.parentElement !== document.body) {
+      document.body.appendChild(lightbox);
+    }
+
+    let activeItems = [];
+    let lbIndex = 0;
+    let activeLayer = 0;
+    let transitionToken = 0;
+    let lastFocusedEl = null;
+    let onLightboxCloseSync = null;
+
+    function isLightboxOpen() {
+      return Boolean(lightbox && !lightbox.hidden);
+    }
+
+    function notifyLightboxState(isOpen) {
+      document.dispatchEvent(new CustomEvent('g-lightbox:state', { detail: { open: isOpen } }));
+    }
+
+    function renderLightbox(animate) {
+      if (!activeItems.length || !lightbox || !lbImgA || !lbImgB) return;
+      const item = activeItems[lbIndex];
+      const token = ++transitionToken;
+
+      if (!animate) {
+        lbImgA.src = item.src;
+        lbImgA.alt = item.alt;
+        lbImgA.classList.add('is-active');
+        lbImgA.removeAttribute('aria-hidden');
+
+        lbImgB.classList.remove('is-active');
+        lbImgB.setAttribute('aria-hidden', 'true');
+        lbImgB.removeAttribute('src');
+        activeLayer = 0;
+      } else {
+        const nextLayer = activeLayer === 0 ? 1 : 0;
+        const incoming = nextLayer === 0 ? lbImgA : lbImgB;
+        const outgoing = activeLayer === 0 ? lbImgA : lbImgB;
+
+        const commitTransition = () => {
+          if (token !== transitionToken) return;
+          incoming.classList.add('is-active');
+          incoming.removeAttribute('aria-hidden');
+          outgoing.classList.remove('is-active');
+          outgoing.setAttribute('aria-hidden', 'true');
+          activeLayer = nextLayer;
+        };
+
+        const alreadyLoadedSameUrl =
+          incoming.getAttribute('src') === item.src && incoming.complete && incoming.naturalWidth > 0;
+
+        if (alreadyLoadedSameUrl) {
+          incoming.alt = item.alt;
+          requestAnimationFrame(commitTransition);
+        } else {
+          incoming.onload = () => {
+            incoming.onload = null;
+            incoming.onerror = null;
+            requestAnimationFrame(commitTransition);
+          };
+          incoming.onerror = () => {
+            incoming.onload = null;
+            incoming.onerror = null;
+            requestAnimationFrame(commitTransition);
+          };
+
+          incoming.src = item.src;
+          incoming.alt = item.alt;
+
+          if (incoming.complete && incoming.naturalWidth > 0) {
+            incoming.onload = null;
+            incoming.onerror = null;
+            requestAnimationFrame(commitTransition);
+          }
+        }
+      }
+
+      if (lbCaption) lbCaption.textContent = item.caption;
+      if (lbCounter) lbCounter.textContent = `${lbIndex + 1} / ${activeItems.length}`;
+
+      const hasMultiple = activeItems.length > 1;
+      if (lbPrev) lbPrev.hidden = !hasMultiple;
+      if (lbNext) lbNext.hidden = !hasMultiple;
+    }
+
+    function openLightbox(items, startIndex, syncCallback) {
+      if (!lightbox || !items.length) return;
+      lastFocusedEl = document.activeElement;
+      activeItems = items;
+      onLightboxCloseSync = typeof syncCallback === 'function' ? syncCallback : null;
+      lbIndex = (startIndex + items.length) % items.length;
+      renderLightbox(false);
+      lightbox.hidden = false;
+      document.body.style.overflow = 'hidden';
+      notifyLightboxState(true);
+      if (lbCloseBtn) lbCloseBtn.focus();
+    }
+
+    function closeLightbox() {
+      if (!isLightboxOpen()) return;
+      lightbox.hidden = true;
+      document.body.style.overflow = '';
+      if (onLightboxCloseSync) {
+        onLightboxCloseSync(lbIndex);
+        onLightboxCloseSync = null;
+      }
+      notifyLightboxState(false);
+      if (lastFocusedEl && typeof lastFocusedEl.focus === 'function') {
+        lastFocusedEl.focus();
+      }
+    }
+
+    function stepLightbox(delta) {
+      if (!activeItems.length) return;
+      lbIndex = (lbIndex + delta + activeItems.length) % activeItems.length;
+      renderLightbox(true);
+    }
+
+    if (lbPrev) lbPrev.addEventListener('click', () => stepLightbox(-1));
+    if (lbNext) lbNext.addEventListener('click', () => stepLightbox(1));
+
+    document.querySelectorAll('[data-lightbox-close]').forEach((el) => {
+      el.addEventListener('click', closeLightbox);
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (!isLightboxOpen()) return;
+      if (e.key === 'Escape') closeLightbox();
+      if (e.key === 'ArrowLeft') stepLightbox(-1);
+      if (e.key === 'ArrowRight') stepLightbox(1);
+    });
+
+    let lbTouchStartX = 0;
+    if (lightbox) {
+      lightbox.addEventListener('touchstart', (e) => {
+        lbTouchStartX = e.changedTouches[0].screenX;
+      }, { passive: true });
+
+      lightbox.addEventListener('touchend', (e) => {
+        const deltaX = e.changedTouches[0].screenX - lbTouchStartX;
+        if (Math.abs(deltaX) > 40) {
+          stepLightbox(deltaX > 0 ? -1 : 1);
+        }
+      }, { passive: true });
+    }
+
+    // Initialize each carousel instance independently
+    carousels.forEach((root) => {
+      const slides = Array.from(root.querySelectorAll('.g-carousel__slide'));
+      const thumbsTrack = root.querySelector('.g-carousel__thumbs');
+      const thumbs = Array.from(root.querySelectorAll('[data-carousel-thumb]'));
+      const counter = root.querySelector('[data-carousel-counter]');
+      const caption = root.querySelector('[data-carousel-caption]');
+      const prevBtn = root.querySelector('[data-carousel-prev]');
+      const nextBtn = root.querySelector('[data-carousel-next]');
+      const toggleBtn = root.querySelector('[data-carousel-toggle]');
+      const triggers = Array.from(root.querySelectorAll('[data-lightbox-trigger]'));
+
+      if (!slides.length) return;
+
+      const intervalMs = Math.max(0, Number(root.dataset.interval) || 0);
+      const canAutoplay = intervalMs > 0 && slides.length > 1;
+
+      const items = slides.map((slide) => ({
+        src: slide.dataset.src || '',
+        alt: slide.dataset.alt || '',
+        caption: slide.dataset.caption || ''
+      }));
+
+      let current = 0;
+      let userPaused = false;
+      let hoverPaused = false;
+      let lightboxPaused = false;
+      let inViewPaused = false;
+      let timerId = null;
+
+      function stopTimer() {
+        if (timerId) {
+          clearInterval(timerId);
+          timerId = null;
+        }
+      }
+
+      function startTimer() {
+        if (!canAutoplay || userPaused || hoverPaused || lightboxPaused || inViewPaused || document.hidden) {
+          stopTimer();
+          return;
+        }
+        stopTimer();
+        timerId = setInterval(() => {
+          goTo(current + 1);
+        }, intervalMs);
+      }
+
+      function updateToggleUI() {
+        if (!toggleBtn) return;
+        const icon = toggleBtn.querySelector('i');
+        toggleBtn.setAttribute('aria-pressed', userPaused ? 'true' : 'false');
+        toggleBtn.setAttribute('aria-label', userPaused ? 'Resume slideshow' : 'Pause slideshow');
+        toggleBtn.title = userPaused ? 'Resume slideshow' : 'Pause slideshow';
+        if (icon) {
+          icon.className = userPaused ? 'fa-solid fa-play' : 'fa-solid fa-pause';
+        }
+      }
+
+      function goTo(index) {
+        current = (index + slides.length) % slides.length;
+
+        slides.forEach((slide, i) => {
+          slide.classList.toggle('is-active', i === current);
+        });
+
+        thumbs.forEach((thumb, i) => {
+          const active = i === current;
+          thumb.classList.toggle('is-active', active);
+          thumb.setAttribute('aria-selected', active ? 'true' : 'false');
+          if (active && thumbsTrack) {
+            const targetLeft = thumb.offsetLeft - (thumbsTrack.clientWidth / 2) + (thumb.clientWidth / 2);
+            thumbsTrack.scrollTo({ left: Math.max(0, targetLeft), behavior: 'smooth' });
+          }
+        });
+
+        if (counter) counter.textContent = `${current + 1} / ${slides.length}`;
+        if (caption) caption.textContent = items[current].caption;
+
+        startTimer();
+      }
+
+      if (prevBtn) prevBtn.addEventListener('click', () => goTo(current - 1));
+      if (nextBtn) nextBtn.addEventListener('click', () => goTo(current + 1));
+
+      if (toggleBtn && canAutoplay) {
+        toggleBtn.addEventListener('click', () => {
+          userPaused = !userPaused;
+          updateToggleUI();
+          if (userPaused) {
+            stopTimer();
+          } else {
+            startTimer();
+          }
+        });
+      }
+
+      if (canAutoplay) {
+        if ('IntersectionObserver' in window) {
+          const observer = new IntersectionObserver((entries) => {
+            entries.forEach((entry) => {
+              inViewPaused = !entry.isIntersecting;
+              if (inViewPaused) {
+                stopTimer();
+              } else {
+                startTimer();
+              }
+            });
+          }, { threshold: 0.2 });
+          observer.observe(root);
+        }
+
+        root.addEventListener('mouseenter', () => {
+          hoverPaused = true;
+          stopTimer();
+        });
+        root.addEventListener('mouseleave', () => {
+          hoverPaused = false;
+          startTimer();
+        });
+        document.addEventListener('g-lightbox:state', (e) => {
+          lightboxPaused = Boolean(e.detail && e.detail.open);
+          if (lightboxPaused) {
+            stopTimer();
+          } else {
+            startTimer();
+          }
+        });
+        document.addEventListener('visibilitychange', () => {
+          if (document.hidden) {
+            stopTimer();
+          } else {
+            startTimer();
+          }
+        });
+        startTimer();
+      }
+
+      thumbs.forEach((thumb) => {
+        thumb.addEventListener('click', () => {
+          goTo(Number(thumb.dataset.index));
+        });
+      });
+
+      triggers.forEach((trigger) => {
+        trigger.addEventListener('click', () => {
+          openLightbox(items, current, (finalIndex) => {
+            if (finalIndex !== current) goTo(finalIndex);
+          });
+        });
+      });
+
+      root.addEventListener('keydown', (e) => {
+        if (isLightboxOpen()) return;
+        if (e.key === 'ArrowLeft') goTo(current - 1);
+        if (e.key === 'ArrowRight') goTo(current + 1);
+      });
+
+      let touchStartX = 0;
+      root.addEventListener('touchstart', (e) => {
+        touchStartX = e.changedTouches[0].screenX;
+      }, { passive: true });
+
+      root.addEventListener('touchend', (e) => {
+        const deltaX = e.changedTouches[0].screenX - touchStartX;
+        if (Math.abs(deltaX) > 40) {
+          goTo(deltaX > 0 ? current - 1 : current + 1);
+        }
+      }, { passive: true });
+    });
+  })();
+</script>
+{{- end -}}
+{{- end -}}

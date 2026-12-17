@@ -1,0 +1,67 @@
+baseURL = "https://elesco-dev.netlify.app/"
+enableRobotsTXT = true
+title = "ELESCO FKAB USIM"
+theme = "popular"
+
+# Events use real future dates; without this Hugo drops upcoming events.
+buildFuture = true
+
+[taxonomies]
+  tag = "tags"
+
+[markup.goldmark.renderer]
+  unsafe = true
+
+[[menu.main]]
+  name = "About"
+  url = "/about/"
+  weight = 10
+[[menu.main]]
+  name = "Blog"
+  url = "/blog/"
+  weight = 20
+[[menu.main]]
+  name = "Events"
+  url = "/events/"
+  weight = 30
+
+[params]
+  tagline = "An official student engineering leadership platform for representation, professional growth, community building and values-driven engineering culture under Universiti Sains Islam Malaysia."
+  description = "An official student engineering leadership platform for representation, professional growth, community building and values-driven engineering culture under Universiti Sains Islam Malaysia."
+  brandName = "ELESCO FKAB USIM"
+  logo = "fkab-favicon/favicon.svg"
+
+  [params.cta]
+    label = "RSVP"
+    url   = "https://example.com/rsvp"
+    icon  = "fa-solid fa-calendar"
+
+  [params.speakers]
+    invite = true
+
+  [[params.social]]
+    label = "Instagram"
+    icon  = "fa-brands fa-instagram"
+    url   = "https://www.instagram.com/elescousim"
+  [[params.social]]
+    label = "Tiktok"
+    icon  = "fa-solid fa-link"
+    url   = "https://www.tiktok.com/@elescousim"
+
+  [params.footer]
+    tagline = "An official student engineering leadership platform for representation, professional growth, community building and values-driven engineering culture under Universiti Sains Islam Malaysia."
+    [params.footer.credit]
+      label = "Popular. A Hugo theme by Mariatta."
+      url   = "https://popular.mariatta.ca/"
+
+[mediaTypes."text/calendar"]
+  suffixes = ["ics"]
+
+[outputFormats.Calendar]
+  mediaType = "text/calendar"
+  baseName = "calendar"
+  isPlainText = true
+  noUgly = true
+
+[outputs]
+  home = ["HTML", "RSS", "LLMS"]

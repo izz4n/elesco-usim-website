@@ -1,0 +1,14 @@
+session: "2025/2026"
+sort_order: 2025
+mt:
+  - position: "Presiden"
+    name: "Nama Presiden"
+    role: "Majlis Tertinggi"
+    photo: "/images/team/presiden.jpg"
+    alt: "Presiden ELESCO 2026/2027"
+exco:
+  - position: "Exco Akademik & Teknikal"
+    name: "Nama Exco"
+    role: "Biro Akademik"
+    photo: "/images/team/exco-akademik.jpg"
+    alt: "Exco Akademik ELESCO 2026/2027"

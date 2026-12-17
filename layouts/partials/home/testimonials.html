@@ -1,0 +1,24 @@
+{{- with .Params.testimonials }}
+<section class="g-bg-white g-section">
+  <div class="g-container">
+    {{ with $.Params.testimonialsHead }}
+      <div class="g-section-head g-section-head--center">
+        {{ with .eyebrow }}<span class="g-eyebrow">{{ . }}</span>{{ end }}
+        <h2>{{ .title }}</h2>
+        {{ with .lead }}<p class="g-lead">{{ . }}</p>{{ end }}
+      </div>
+    {{ end }}
+    <div class="g-grid-3" style="margin-top:var(--space-5)">
+      {{ range $t := . }}
+      <figure class="g-quote">
+        <blockquote>{{ $t.quote }}</blockquote>
+        <figcaption>
+          {{ with $t.photo }}<img src="{{ partial "rel-src.html" . }}" alt="{{ $t.name }}">{{ end }}
+          <div><span class="g-quote__name">{{ $t.name }}</span>{{ with $t.role }}<span class="g-quote__role">{{ . }}</span>{{ end }}</div>
+        </figcaption>
+      </figure>
+      {{ end }}
+    </div>
+  </div>
+</section>
+{{ end }}

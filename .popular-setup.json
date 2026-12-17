@@ -1,0 +1,16 @@
+{
+  "community_name": "ELESCO FKAB USIM",
+  "logo": "\\\\fkab-favicon\\favicon.ico",
+  "social": [
+    {
+      "label": "Instagram",
+      "url": "https://www.instagram.com/elescousim"
+    },
+    {
+      "label": "Tiktok",
+      "url": "https://www.tiktok.com/@elescousim"
+    }
+  ],
+  "speakers_invite": true,
+  "tagline": "An official student engineering leadership platform for representation, professional growth, community building and values-driven engineering culture under Universiti Sains Islam Malaysia."
+}

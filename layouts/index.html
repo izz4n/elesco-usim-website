@@ -1,0 +1,11 @@
+{{ define "main" }}
+  {{ $defaultOrder := slice "hero" "stats" "features" "events" "posts" "team" "testimonials" "getInvolved" }}
+  {{ $sections := .Params.sections | default $defaultOrder }}
+
+  {{ range $sections }}
+    {{ $partial := printf "home/%s.html" . }}
+    {{ if templates.Exists (printf "partials/%s" $partial) }}
+      {{ partial $partial $ }}
+    {{ end }}
+  {{ end }}
+{{ end }}

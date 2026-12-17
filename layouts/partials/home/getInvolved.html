@@ -1,0 +1,16 @@
+{{- with .Params.getInvolved }}
+<section class="g-bg-wash g-section">
+  <div class="g-container" style="text-align:center;display:flex;flex-direction:column;align-items:center;gap:1rem">
+    <span class="g-eyebrow">{{ .eyebrow | default "Community" }}</span>
+    <h2 style="margin:0;max-width:40rem">{{ .title }}</h2>
+    {{ with .lead }}<p style="margin:0;color:var(--ink-700);max-width:38rem">{{ . }}</p>{{ end }}
+    <div class="g-row" style="justify-content:center">
+      {{ range .ctas }}
+        <a class="g-btn g-btn--{{ .variant | default "primary" }}" href="{{ partial "rel-href.html" .url }}">
+          {{ with .icon }}<i class="{{ . }}" aria-hidden="true"></i> {{ end }}{{ .label }}
+        </a>
+      {{ end }}
+    </div>
+  </div>
+</section>
+{{ end }}

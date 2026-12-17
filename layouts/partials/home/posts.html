@@ -1,0 +1,18 @@
+{{- $posts := first ($.Params.postsCount | default 3) (where site.RegularPages "Section" "blog") -}}
+
+{{- with $posts }}
+<section class="g-bg-white g-section">
+  <div class="g-container">
+    <div class="g-row" style="justify-content:space-between;align-items:flex-end">
+      <div class="g-section-head">
+        <span class="g-eyebrow">{{ i18n "fromTheBlog" }}</span>
+        <h2>{{ i18n "latestFromCommunity" }}</h2>
+      </div>
+      <a class="g-btn g-btn--ghost" href="{{ "blog/" | relLangURL }}">{{ i18n "readTheBlog" }} <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+    </div>
+    <div class="g-grid-3" style="margin-top:var(--space-4)">
+      {{ range . }}{{ partial "post-card.html" . }}{{ end }}
+    </div>
+  </div>
+</section>
+{{ end }}

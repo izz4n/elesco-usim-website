@@ -1,0 +1,9 @@
+{{- with .Params.stats }}
+<section class="g-bg-ink">
+  <div class="g-container g-stats">
+    {{ range . }}
+      <div class="g-stat"><div class="g-stat__n">{{ partial "stat-value.html" .value }}</div><div class="g-stat__l">{{ .label }}</div></div>
+    {{- end }}
+  </div>
+</section>
+{{ end }}

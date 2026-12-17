@@ -1,0 +1,25 @@
+{{- /*
+  Carousel Shortcode for Markdown Content (Blog Posts, Events, Docs)
+  Reads `[[photos]]` from the page front matter by default, or any custom
+  array key passed via `param`.
+
+  Usage inside Markdown:
+    {{< carousel >}}
+    {{< carousel interval="3000" >}}
+    {{< carousel interval="0" >}}
+    {{< carousel param="recap_photos" >}}
+*/ -}}
+
+{{- $key := .Get "param" | default "photos" -}}
+{{- $photos := index .Page.Params $key -}}
+{{- $ctx := dict "photos" $photos "title" $.Page.Title -}}
+
+{{- if ne (.Get "interval") nil -}}
+  {{- $ctx = merge $ctx (dict "interval" (int (.Get "interval"))) -}}
+{{- else if ne .Page.Params.carousel_interval nil -}}
+  {{- $ctx = merge $ctx (dict "interval" (int .Page.Params.carousel_interval)) -}}
+{{- end -}}
+
+{{- with $photos -}}
+  {{ partial "carousel.html" $ctx }}
+{{- end -}}

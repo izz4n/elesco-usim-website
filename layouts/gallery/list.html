@@ -1,0 +1,44 @@
+{{ define "main" }}
+<section class="g-bg-white g-section">
+  <div class="g-container">
+    <div class="g-section-head">
+      <span class="g-eyebrow">Galeri</span>
+      <h1>{{ .Title | default "Galeri Program" }}</h1>
+      {{ with .Description }}<p class="g-lead">{{ . }}</p>{{ end }}
+    </div>
+
+    {{ $albums := sort .Pages "Date" "desc" }}
+    {{ if $albums }}
+    <div class="g-grid-3" style="margin-top:var(--space-5)">
+      {{ range $albums }}
+      {{- $album := . -}}
+      <article class="g-card">
+        {{ with .Params.photos }}
+          {{- $cover := index . 0 -}}
+          <a href="{{ $album.RelPermalink }}" style="display:block">
+            <img src="{{ $cover.image | relURL }}" alt="{{ $cover.alt | default $album.Title }}" style="width:100%;height:210px;object-fit:cover;display:block">
+          </a>
+        {{ end }}
+        <div class="g-card__body">
+          <div class="g-row" style="gap:0.5rem;align-items:center">
+            {{ with .Params.session }}<span class="g-badge g-badge--soft">{{ . }}</span>{{ end }}
+            {{ with .Params.photos }}<span style="font-size:0.85rem;color:var(--text-muted)">{{ len . }} foto</span>{{ end }}
+          </div>
+          <h2 class="g-card__title" style="font-size:1.2rem">
+            <a href="{{ .RelPermalink }}" style="text-decoration:none;color:inherit">{{ .Title }}</a>
+          </h2>
+          {{ if not .Date.IsZero }}
+            <p class="g-card__text" style="font-size:0.875rem;color:var(--text-muted)">
+              <i class="fa-solid fa-calendar-day" aria-hidden="true"></i> {{ .Date.Format "2 Jan 2006" }}
+            </p>
+          {{ end }}
+        </div>
+      </article>
+      {{ end }}
+    </div>
+    {{ else }}
+      <p style="margin-top:var(--space-4);color:var(--text-muted)">Belum ada album galeri dimuat naik.</p>
+    {{ end }}
+  </div>
+</section>
+{{ end }}

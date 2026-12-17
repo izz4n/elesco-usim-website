@@ -1,0 +1,9 @@
+# Hugo build output
+public/
+public_local/
+resources/_gen/
+.hugo_build.lock
+
+# OS / editor junk
+.DS_Store
+Thumbs.db
