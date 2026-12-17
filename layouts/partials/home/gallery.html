@@ -42,7 +42,7 @@
         {{ with .Params.photos }}
           {{- $cover := index . 0 -}}
           <a class="g-gallery-card__media" href="{{ $album.RelPermalink }}">
-            <img src="{{ $cover.image | relURL }}" alt="{{ $cover.alt | default $album.Title }}" loading="lazy">
+            <img src="{{ partial "rel-src.html" $cover.image }}" alt="{{ $cover.alt | default $album.Title }}" loading="lazy">
           </a>
         {{ end }}
         <div class="g-card__body">

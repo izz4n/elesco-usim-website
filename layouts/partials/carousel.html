@@ -60,7 +60,7 @@
 >
   <div class="g-carousel__stage">
     {{- range $i, $photo := . -}}
-    {{- $src := $photo.image | relURL -}}
+    {{- $src := partial "rel-src.html" $photo.image -}}
     {{- $alt := $photo.alt -}}
     {{- $caption := $photo.caption -}}
     <figure
@@ -131,7 +131,7 @@
       aria-label="Slide {{ add $i 1 }}"
       aria-selected="{{ if eq $i 0 }}true{{ else }}false{{ end }}"
     >
-      <img src="{{ $photo.image | relURL }}" alt="{{ $photo.alt }}" loading="lazy">
+      <img src="{{ partial "rel-src.html" $photo.image }}" alt="{{ $photo.alt }}" loading="lazy">
     </button>
     {{- end -}}
   </div>

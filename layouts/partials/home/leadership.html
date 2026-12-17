@@ -24,7 +24,7 @@
         {{ range $s.mt }}
         {{- $member := . -}}
         <div class="g-card"><div class="g-card__body">
-          {{ with .photo }}<img src="{{ . | relURL }}" alt="{{ $member.alt | default $member.name }}" style="width:72px;height:72px;border-radius:50%;object-fit:cover">{{ end }}
+          {{ with .photo }}<img src="{{ partial "rel-src.html" . }}" alt="{{ $member.alt | default $member.name }}" style="width:72px;height:72px;border-radius:50%;object-fit:cover">{{ end }}
           <span class="g-eyebrow">{{ .position }}</span>
           <h4 class="g-card__title">{{ .name }}</h4>
           {{ with .role }}<p class="g-card__text">{{ . }}</p>{{ end }}
@@ -37,7 +37,7 @@
         {{ range $s.exco }}
         {{- $member := . -}}
         <div class="g-card"><div class="g-card__body">
-          {{ with .photo }}<img src="{{ . | relURL }}" alt="{{ $member.alt | default $member.name }}" style="width:72px;height:72px;border-radius:50%;object-fit:cover">{{ end }}
+          {{ with .photo }}<img src="{{ partial "rel-src.html" . }}" alt="{{ $member.alt | default $member.name }}" style="width:72px;height:72px;border-radius:50%;object-fit:cover">{{ end }}
           <span class="g-eyebrow">{{ .position }}</span>
           <h4 class="g-card__title">{{ .name }}</h4>
           {{ with .role }}<p class="g-card__text">{{ . }}</p>{{ end }}

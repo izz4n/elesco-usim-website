@@ -16,7 +16,7 @@
         {{ with .Params.photos }}
           {{- $cover := index . 0 -}}
           <a href="{{ $album.RelPermalink }}" style="display:block">
-            <img src="{{ $cover.image | relURL }}" alt="{{ $cover.alt | default $album.Title }}" style="width:100%;height:210px;object-fit:cover;display:block">
+            <img src="{{ partial "rel-src.html" $cover.image }}" alt="{{ $cover.alt | default $album.Title }}" style="width:100%;height:210px;object-fit:cover;display:block">
           </a>
         {{ end }}
         <div class="g-card__body">
