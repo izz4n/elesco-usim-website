@@ -1,0 +1,23 @@
+{{- /* llms.txt: plain-text summary for AI agents. Site override so it only
+       lists pages that exist on this site. */ -}}
+# {{ site.Title }}
+{{ with site.Params.description }}
+{{ . }}
+{{ end }}
+## Key pages
+{{ range slice "/about/" "/programs/" "/announcements/" "/epexs/" "/giso/" "/leadership/" "/gallery/" "/partners/" -}}
+{{- $p := site.GetPage . -}}
+{{- with $p }}- {{ .Title }}: {{ .Permalink }}
+{{ end -}}
+{{- end }}
+## Flagship programmes
+{{ with site.GetPage "/epexs" }}- EPEXS ({{ .Params.fullName | default "Engineering Project Exhibition & Symposium" }}): {{ .Permalink }} — {{ .Params.blurb }}
+{{ end }}{{ with site.GetPage "/giso" }}- GISO ({{ .Params.fullName | default "Global Islamic Student Outreach" }}): {{ .Permalink }} — {{ .Params.blurb }}
+{{ end }}
+## Latest announcements
+{{ range first 5 (where site.RegularPages "Section" "announcements").ByDate.Reverse }}- {{ .Date.Format "2 Jan 2006" }} — {{ .Title }}: {{ .Permalink }}
+{{ end }}
+## Social
+{{ range site.Params.social }}{{ if hasPrefix .url "http" }}- {{ .label }}: {{ .url }}
+{{ end }}{{ end }}
+Built with Hugo and the Popular theme.

@@ -1,0 +1,61 @@
+{{- $defaultPoster := printf "/images/placeholders/%s-poster.svg" .Section -}}
+{{- $archiveTitle := .Params.archiveTitle | default "Archive" -}}
+{{- $archive := .RegularPages.ByDate.Reverse -}}
+<section class="g-bg-white g-section">
+  <div class="g-container">
+    <div class="e-detail">
+      <div class="e-detail__media">
+        <img src="{{ partial "rel-src.html" (.Params.poster | default $defaultPoster) }}" alt="{{ .Params.posterAlt | default (printf "%s %s poster placeholder" (.Params.short | default .Title) (.Params.edition | default "")) }}">
+      </div>
+      <aside class="e-panel">
+        <div class="e-badge-row">
+          {{ with .Params.status }}{{ partial "status-pill.html" . }}{{ end }}
+          {{ with .Params.edition }}<span class="g-badge g-badge--soft">Edition {{ . }}</span>{{ end }}
+        </div>
+        <h2>{{ .Params.short | default .Title }}{{ with .Params.fullName }} <span style="display:block;font-size:0.62em;font-weight:500;color:var(--text-muted);margin-top:0.2rem">{{ . }}</span>{{ end }}</h2>
+        <ul class="e-panel__list">
+          {{ with .Params.theme }}<li><i class="fa-solid fa-lightbulb" aria-hidden="true"></i><span><strong>Theme:</strong> {{ . }}</span></li>{{ end }}
+          {{ with .Params.eventDateLabel }}<li><i class="fa-regular fa-calendar" aria-hidden="true"></i><span><strong>Date:</strong> {{ . }}</span></li>{{ end }}
+          {{ with .Params.venue }}<li><i class="fa-solid fa-location-dot" aria-hidden="true"></i><span><strong>Venue:</strong> {{ . }}</span></li>{{ end }}
+        </ul>
+        {{ with .Params.chips }}
+          <div class="e-badge-row">{{ range . }}<span class="g-badge g-badge--soft">{{ . }}</span>{{ end }}</div>
+        {{ end }}
+        {{ with .Params.registrationUrl }}
+          <a class="g-btn g-btn--primary" href="{{ partial "rel-href.html" . }}"{{ if hasPrefix . "http" }} target="_blank" rel="noopener"{{ end }}>{{ $.Params.registrationLabel | default "Get involved" }} <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+        {{ end }}
+      </aside>
+    </div>
+
+    {{ with .Content }}<div class="g-prose" style="margin-top:var(--space-5);max-width:56rem">{{ . }}</div>{{ end }}
+
+    {{ with $archive }}
+    <div class="e-head-row" style="margin-top:var(--space-6)">
+      <div class="e-section-head">
+        <span class="g-eyebrow">Archive</span>
+        <h2>{{ $archiveTitle }}</h2>
+      </div>
+    </div>
+    <div class="e-grid-3" style="margin-top:var(--space-4)">
+      {{ range . }}
+      <article class="g-card">
+        <a class="e-card-media" href="{{ .RelPermalink }}" tabindex="-1" aria-hidden="true">
+          <img src="{{ partial "rel-src.html" (.Params.poster | default $defaultPoster) }}" alt="{{ .Params.posterAlt | default (printf "%s poster placeholder" .Title) }}" loading="lazy">
+        </a>
+        <div class="g-card__body">
+          <div class="e-badge-row">
+            {{ with .Params.status }}{{ partial "status-pill.html" . }}{{ end }}
+            {{ with .Params.edition }}<span class="g-badge g-badge--soft">Edition {{ . }}</span>{{ end }}
+          </div>
+          <h3 class="g-card__title"><a href="{{ .RelPermalink }}">{{ .Title }}</a></h3>
+          {{ with .Params.blurb }}<p class="g-card__text">{{ . }}</p>{{ end }}
+          <div class="g-card__footer">
+            <a class="g-btn g-btn--ghost g-btn--sm" href="{{ .RelPermalink }}">View archive <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+          </div>
+        </div>
+      </article>
+      {{ end }}
+    </div>
+    {{ end }}
+  </div>
+</section>

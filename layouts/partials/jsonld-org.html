@@ -1,0 +1,31 @@
+{{- /* schema.org Organization JSON-LD for the home page, enriched for ELESCO. */ -}}
+{{- $sameAs := slice -}}
+{{- range site.Params.social }}{{ with .url }}{{ if hasPrefix . "http" }}{{ $sameAs = $sameAs | append . }}{{ end }}{{ end }}{{ end -}}
+{{- $address := dict
+  "@type" "PostalAddress"
+  "streetAddress" "Faculty of Engineering & Built Environment, Universiti Sains Islam Malaysia, Bandar Baru Nilai"
+  "addressLocality" "Nilai"
+  "addressRegion" "Negeri Sembilan"
+  "postalCode" "71800"
+  "addressCountry" "MY" -}}
+{{- $parent := dict
+  "@type" "CollegeOrUniversity"
+  "name" "Universiti Sains Islam Malaysia"
+  "url" "https://www.usim.edu.my/" -}}
+{{- $faculty := dict
+  "@type" "Organization"
+  "name" "Faculty of Engineering & Built Environment, USIM"
+  "url" "https://fkab.usim.edu.my/" -}}
+{{- $ld := dict
+  "@context" "https://schema.org"
+  "@type" "Organization"
+  "name" site.Title
+  "alternateName" "Electrical & Electronic Student Council, FKAB USIM"
+  "url" (partial "abs-url.html" "/")
+  "description" site.Params.description
+  "address" $address
+  "parentOrganization" $parent
+  "department" $faculty -}}
+{{- with site.Params.logo }}{{ $ld = merge $ld (dict "logo" (partial "abs-url.html" .)) }}{{ end -}}
+{{- with $sameAs }}{{ $ld = merge $ld (dict "sameAs" $sameAs) }}{{ end -}}
+<script type="application/ld+json">{{ $ld | jsonify | safeJS }}</script>

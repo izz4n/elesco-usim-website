@@ -1,0 +1,4 @@
+{{ define "main" }}
+{{ partial "page-hero.html" (dict "eyebrow" .Params.eyebrow "title" (printf "%s %s" (.Params.short | default .Title) (.Params.edition | default "")) "lead" .Params.lead) }}
+{{ partial "flagship-hub.html" . }}
+{{ end }}

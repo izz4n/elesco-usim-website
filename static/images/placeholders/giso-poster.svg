@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" role="img" aria-label="GISO poster placeholder">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0B4F5C"/>
+      <stop offset="0.55" stop-color="#083640"/>
+      <stop offset="1" stop-color="#04202A"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="675" fill="url(#bg)"/>
+  <g opacity="0.28" fill="none" stroke="#9BE7F0" stroke-width="2">
+    <circle cx="1010" cy="210" r="130"/>
+    <path d="M880 210 H1140"/>
+    <path d="M1010 80 V340"/>
+    <path d="M918 118 C960 170 1060 170 1102 118"/>
+    <path d="M918 302 C960 250 1060 250 1102 302"/>
+  </g>
+  <rect x="64" y="64" width="170" height="44" rx="22" fill="#9BE7F0" fill-opacity="0.16" stroke="#9BE7F0" stroke-opacity="0.6"/>
+  <text x="149" y="93" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="700" letter-spacing="2.5" fill="#B8F1F7">FLAGSHIP</text>
+  <text x="64" y="330" font-family="Segoe UI, Arial, sans-serif" font-size="120" font-weight="800" letter-spacing="6" fill="#F4F1EA">GISO</text>
+  <text x="68" y="400" font-family="Segoe UI, Arial, sans-serif" font-size="34" font-weight="500" fill="#9BE7F0">Global Islamic Student Outreach</text>
+  <rect x="64" y="466" width="64" height="4" rx="2" fill="#9BE7F0"/>
+  <text x="64" y="612" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="700" letter-spacing="4" fill="#A8C9D1">ELESCO FKAB USIM</text>
+</svg>

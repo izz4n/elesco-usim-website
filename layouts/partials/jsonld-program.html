@@ -1,0 +1,31 @@
+{{- /* schema.org Event JSON-LD for a program page. */ -}}
+{{- $status := .Params.status | default "Upcoming" -}}
+{{- $eventStatus := "https://schema.org/EventScheduled" -}}
+{{- if eq (lower $status) "cancelled" }}{{ $eventStatus = "https://schema.org/EventCancelled" }}{{ end -}}
+{{- $ld := dict
+  "@context" "https://schema.org"
+  "@type" "Event"
+  "name" .Title
+  "startDate" (.Date.Format "2006-01-02T15:04:05Z07:00")
+  "eventStatus" $eventStatus
+  "eventAttendanceMode" "https://schema.org/OfflineEventAttendanceMode"
+  "url" .Permalink
+  "description" (.Description | default (.Summary | plainify | truncate 200))
+  "organizer" (dict "@type" "Organization" "name" site.Title "url" site.Home.Permalink)
+-}}
+{{- with .Params.poster }}{{ $ld = merge $ld (dict "image" (partial "abs-url.html" .)) }}{{ end -}}
+{{- with .Params.venue }}
+  {{- $ld = merge $ld (dict "location" (dict
+    "@type" "Place"
+    "name" .
+    "address" (dict
+      "@type" "PostalAddress"
+      "streetAddress" "Faculty of Engineering & Built Environment, Universiti Sains Islam Malaysia"
+      "addressLocality" "Nilai"
+      "addressRegion" "Negeri Sembilan"
+      "postalCode" "71800"
+      "addressCountry" "MY"
+    )
+  )) -}}
+{{- end -}}
+<script type="application/ld+json">{{ $ld | jsonify | safeJS }}</script>

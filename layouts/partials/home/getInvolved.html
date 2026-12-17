@@ -1,14 +1,34 @@
 {{- with .Params.getInvolved }}
-<section class="g-bg-wash g-section">
-  <div class="g-container" style="text-align:center;display:flex;flex-direction:column;align-items:center;gap:1rem">
-    <span class="g-eyebrow">{{ .eyebrow | default "Community" }}</span>
-    <h2 style="margin:0;max-width:40rem">{{ .title }}</h2>
-    {{ with .lead }}<p style="margin:0;color:var(--ink-700);max-width:38rem">{{ . }}</p>{{ end }}
-    <div class="g-row" style="justify-content:center">
-      {{ range .ctas }}
-        <a class="g-btn g-btn--{{ .variant | default "primary" }}" href="{{ partial "rel-href.html" .url }}">
-          {{ with .icon }}<i class="{{ . }}" aria-hidden="true"></i> {{ end }}{{ .label }}
-        </a>
+<section class="g-bg-wash g-section" id="get-involved">
+  <div class="g-container">
+    <div class="e-section-head e-section-head--center">
+      {{ with .eyebrow }}<span class="g-eyebrow">{{ . }}</span>{{ end }}
+      <h2>{{ .title }}</h2>
+      {{ with .lead }}<p class="g-lead">{{ . }}</p>{{ end }}
+    </div>
+    <div class="e-contact-split">
+      {{ with .students }}
+      <div class="e-contact-box">
+        <h3><i class="fa-solid fa-graduation-cap" aria-hidden="true"></i>{{ .title }}</h3>
+        {{ range .body }}<p>{{ . | safeHTML }}</p>{{ end }}
+        <div class="g-row">
+          {{ range .ctas }}
+            <a class="g-btn g-btn--{{ .variant | default "primary" }} g-btn--sm" href="{{ partial "rel-href.html" .url }}"{{ if hasPrefix .url "http" }} target="_blank" rel="noopener"{{ end }}>{{ with .icon }}<i class="{{ . }}" aria-hidden="true"></i> {{ end }}{{ .label }}</a>
+          {{ end }}
+        </div>
+      </div>
+      {{ end }}
+      {{ with .industry }}
+      <div class="e-contact-box">
+        <h3><i class="fa-solid fa-handshake" aria-hidden="true"></i>{{ .title }}</h3>
+        {{ range .body }}<p>{{ . | safeHTML }}</p>{{ end }}
+        <div class="g-row">
+          {{ range .ctas }}
+            <a class="g-btn g-btn--{{ .variant | default "primary" }} g-btn--sm" href="{{ partial "rel-href.html" .url }}"{{ if hasPrefix .url "http" }} target="_blank" rel="noopener"{{ end }}>{{ with .icon }}<i class="{{ . }}" aria-hidden="true"></i> {{ end }}{{ .label }}</a>
+          {{ end }}
+        </div>
+        {{ with .location }}<span class="e-location"><i class="fa-solid fa-location-dot" aria-hidden="true"></i>{{ . }}</span>{{ end }}
+      </div>
       {{ end }}
     </div>
   </div>

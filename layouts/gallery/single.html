@@ -1,28 +1,14 @@
 {{ define "main" }}
+{{- $eyebrow := "Gallery" -}}
+{{- with .Params.session }}{{ $eyebrow = printf "Gallery · Session %s" . }}{{ end -}}
+{{ partial "page-hero.html" (dict "backHref" "/gallery/" "backLabel" "All galleries" "eyebrow" $eyebrow "title" .Title "lead" (.Description | default .Params.lead)) }}
 <section class="g-bg-white g-section">
   <div class="g-container">
-    <a class="g-btn g-btn--ghost" href="{{ "gallery/" | relLangURL }}" style="margin-bottom:1rem">
-      <i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Back to Gallery
-    </a>
-
-    <div class="g-section-head">
-      <div class="g-row" style="gap:0.75rem;align-items:center">
-        {{ with .Params.session }}<span class="g-badge g-badge--soft">Session {{ . }}</span>{{ end }}
-        {{ if not .Date.IsZero }}
-          <span style="font-size:0.9rem;color:var(--text-muted)">
-            <i class="fa-solid fa-calendar-day" aria-hidden="true"></i> {{ .Date.Format "2 Jan 2006" }}
-          </span>
-        {{ end }}
-      </div>
-      <h1 style="margin-top:0.5rem">{{ .Title }}</h1>
-      {{ with .Description }}<p class="g-lead">{{ . }}</p>{{ end }}
-    </div>
-
-    {{ with .Content }}
-      <div style="margin-top:var(--space-3);max-width:46rem">{{ . }}</div>
-    {{ end }}
-
     {{ partial "carousel.html" (dict "photos" .Params.photos "title" .Title) }}
+    {{ with .Content }}<div class="g-article g-prose" style="margin-top:var(--space-4)">{{ . }}</div>{{ end }}
+    <div class="g-row" style="margin-top:var(--space-4)">
+      <a class="g-btn g-btn--outline" href="{{ partial "rel-href.html" "/gallery/" }}"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> All galleries</a>
+    </div>
   </div>
 </section>
 {{ end }}

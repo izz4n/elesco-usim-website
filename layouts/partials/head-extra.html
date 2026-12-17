@@ -1,0 +1,18 @@
+{{- /* Site head hook: appearance init (runs before paint to avoid a theme
+       flash) and the site stylesheet. Palette and default theme come from
+       [params.appearance] in hugo.toml. */ -}}
+{{- $appearance := site.Params.appearance | default dict -}}
+{{- $palette := $appearance.palette | default "gold" -}}
+{{- $defaultTheme := $appearance.defaultTheme | default "light" -}}
+<script>
+  (function () {
+    var root = document.documentElement;
+    root.setAttribute("data-palette", {{ $palette | jsonify | safeJS }});
+    var fallback = {{ $defaultTheme | jsonify | safeJS }};
+    var stored = null;
+    try { stored = window.localStorage.getItem("elescotheme"); } catch (e) {}
+    root.setAttribute("data-theme", (stored === "light" || stored === "dark") ? stored : fallback);
+  })();
+</script>
+{{- $css := resources.Get "css/elesc.css" | minify | fingerprint }}
+<link rel="stylesheet" href="{{ $css.RelPermalink }}" integrity="{{ $css.Data.Integrity }}">

@@ -2,174 +2,140 @@ baseURL = "https://izz4n.github.io/elesco-usim-website/"
 enableRobotsTXT = true
 title = "ELESCO FKAB USIM"
 theme = "popular"
-# A bare `hugo server` here cannot find the theme (it lives at the repo root,
-# not in themes/). Serve everything with scripts/serve-all.sh, or run:
-#   hugo server --source <this dir> --themesDir <repo parent> --theme hugo-theme-popular
+# The site does not use tags/categories; stop Hugo from emitting empty
+# taxonomy pages into the build and sitemap.
+disableKinds = ["taxonomy", "term"]
 
-# Events use real future dates; without this Hugo treats a future date as the
-# publish date and silently drops upcoming appearances from the build.
+# Upcoming programs, events and future-dated pages must always render.
 buildFuture = true
+# Drafts stay visible in local preview only.
+buildDrafts = false
 
-# Small page size so the demo shows the theme's list pagination.
+# Keep list pages compact.
 [pagination]
-  pagerSize = 3
-
-[taxonomies]
-  tag = "tags"
+  pagerSize = 9
 
 [markup.goldmark.renderer]
   unsafe = true
+
+# ---------------------------------------------------------------------------
+# Appearance: switch palette and default theme here. Visitors can still
+# override light/dark with the toggle in the navbar (stored in localStorage).
+#   palette      = "gold" (Midnight & Gold) | "blueprint" (Deep Circuit Navy)
+#   defaultTheme = "light" | "dark"
+# ---------------------------------------------------------------------------
+[params.appearance]
+  palette = "gold"
+  defaultTheme = "light"
 
 [[menu.main]]
   name = "About"
   url = "/about/"
   weight = 10
 [[menu.main]]
-  name = "Leadership"
-  url = "/leadership/"
-  weight = 20
-[[menu.main]]
   name = "Programs"
   url = "/programs/"
+  weight = 20
+[[menu.main]]
+  name = "Announcements"
+  url = "/announcements/"
   weight = 30
 [[menu.main]]
-  name = "EPEXS"
+  identifier = "flagships"
+  name = "Flagships"
   url = "/epexs/"
   weight = 40
 [[menu.main]]
-  name = "Gallery"
-  url = "/gallery/"
+  name = "EPEXS"
+  url = "/epexs/"
+  parent = "flagships"
+  weight = 1
+[[menu.main]]
+  name = "GISO"
+  url = "/giso/"
+  parent = "flagships"
+  weight = 2
+[[menu.main]]
+  name = "Leadership"
+  url = "/leadership/"
   weight = 50
 [[menu.main]]
-  name = "News"
-  url = "/news/"
+  name = "Gallery"
+  url = "/gallery/"
   weight = 60
 [[menu.main]]
   name = "Partners"
   url = "/partners/"
   weight = 70
-  
+
 [params]
   tagline = "Electrical & Electronic Student Council"
-  description = "An official student engineering leadership platform for representation, professional growth, community building and values-driven engineering culture under Universiti Sains Islam Malaysia."
+  description = "Official Electrical & Electronic Student Council of FKAB, Universiti Sains Islam Malaysia — representing students, developing engineers and connecting faculty, industry and community."
   brandName = "ELESCO"
   brandSub = "FKAB USIM"
   logo = "fkab-favicon/favicon.svg"
-  ogImage = "images/hero.svg"
+  favicon = "fkab-favicon/favicon.svg"
+  ogImage = "images/og-card.png"
   landAcknowledgement = "Faculty of Engineering & Built Environment, Universiti Sains Islam Malaysia"
   carouselInterval = 2000   # Set to 0 to turn off autoplay site-wide
 
-  # Celestial gold on midnight: burnished gold with dark button text,
-  # silk-cream ink, deep cosmos surfaces. Uses the dark-palette brand keys.
-  [params.brand]
-    primary       = "#C3A364"   # burnished gold: buttons & main branding
-    primaryHover  = "#D9BA7B"   # brighter champagne gold on hover
-    primaryActive = "#A1834C"   # deeper metallic gold when active
-    secondary     = "#E6C687"   # soft champagne shimmer
-    accent        = "#F3E5AB"   # radiant stardust cream
-    ink           = "#F4F1EA"   # silk-cream headings on the dark backgrounds
-    link          = "#D9BA7B"   # prose links need light gold on midnight
-    linkHover     = "#F3E5AB"
-    surfaceWash   = "#121B2D"   # midnight-blue hero / section wash
-    surfaceWashSoft = "#141F36"
-    surfaceInk    = "#0A0E1A"   # deep cosmos footer bands
-    surfacePage   = "#0A0E1A"   # the page itself goes dark
-    surfaceCard   = "#121B2D"
-    surfaceTertiary = "#0F1626"
-    textBody      = "#D9D4C5"
-    textMuted     = "#A39D8A"
-    textOnBrand   = "#0A0E1A"   # dark text on gold buttons, not white
-    borderSubtle  = "#26304A"
-    fontDisplay   = "Quantico, Inter, sans-serif"
-
   [params.cta]
-    label = "Contact Us"
-    url   = "mailto:hello@example.com"
-    icon  = "fa-solid fa-envelope"
-
-  # A personal site's tip jar: the support box at the end of each blog post.
-  [params.support]
-    badge = "Enjoying the blog?"
-    text = "This site is a one-person labour of love (and of one particular discography). If a post made your day, you can toss a coin in the tip jar or just tell me your favourite b-side."
-    [[params.support.ctas]]
-      label = "Tip jar"
-      url = "https://example.com/tips"
-      variant = "primary"
-    [[params.support.ctas]]
-      label = "Say hi"
-      url = "mailto:hello@example.com"
-      variant = "outline"
-
-# demo bar, currently commented to disable
-#  [params.demoBar]
-#    current = "superfan"
-#    repo = "https://github.com/Mariatta/hugo-theme-popular"
-#    [[params.demoBar.links]]
-#      slug = "aquarium"
-#      label = "Aquarium"
-#      icon = "fa-solid fa-fish"
-#    [[params.demoBar.links]]
-#      slug = "foodie"
-#      label = "Foodie"
-#      icon = "fa-solid fa-utensils"
-#    [[params.demoBar.links]]
-#      slug = "kdrama"
-#      label = "KDrama"
-#      icon = "fa-solid fa-tv"
-#    [[params.demoBar.links]]
-#      slug = "superfan"
-#      label = "Superfan"
-#      icon = "fa-solid fa-star"
+    label = "Get Involved"
+    url   = "/#get-involved"
+    icon  = "fa-solid fa-handshake-angle"
 
   [[params.social]]
     label = "Instagram"
     icon  = "fa-brands fa-instagram"
     url   = "https://www.instagram.com/elescousim"
   [[params.social]]
-    label = "Tiktok"
+    label = "TikTok"
     icon  = "fa-brands fa-tiktok"
     url   = "https://www.tiktok.com/@elescousim"
-  [[params.social]]
-    label = "RSS"
-    icon  = "fa-solid fa-rss"
-    url   = "/blog/index.xml"
-  [[params.social]]
-    label = "Email"
-    icon  = "fa-solid fa-envelope"
-    url   = "mailto:hello@example.com"
 
   [params.footer]
-    tagline = "Developed by Izzan Mirza"
     [params.footer.credit]
       label = "Popular. A Hugo theme by Mariatta."
       url   = "https://popular.mariatta.ca/"
     [[params.footer.columns]]
-      title = "Site"
+      title = "Explore"
       [[params.footer.columns.links]]
-        label = "About"
+        label = "Programs & Activities"
+        url = "/programs/"
+      [[params.footer.columns.links]]
+        label = "Announcements"
+        url = "/announcements/"
+      [[params.footer.columns.links]]
+        label = "EPEXS"
+        url = "/epexs/"
+      [[params.footer.columns.links]]
+        label = "GISO"
+        url = "/giso/"
+    [[params.footer.columns]]
+      title = "Council"
+      [[params.footer.columns.links]]
+        label = "About ELESCO"
         url = "/about/"
       [[params.footer.columns.links]]
-        label = "News"
-        url = "/blog/"
+        label = "Leadership"
+        url = "/leadership/"
       [[params.footer.columns.links]]
-        label = "Appearances"
-        url = "/events/"
+        label = "Gallery"
+        url = "/gallery/"
+      [[params.footer.columns.links]]
+        label = "Strategic Partners"
+        url = "/partners/"
     [[params.footer.columns]]
-      title = "Events"
-      [[params.footer.columns.links]]
-        label = "Listening guide"
-        url = "/listening-guide/"
-      [[params.footer.columns.links]]
-        label = "Concert prep"
-        url = "/concert-prep/"
-    [[params.footer.columns]]
-      title = "Official Social Media"
+      title = "Connect"
       [[params.footer.columns.links]]
         label = "Instagram"
         url = "https://www.instagram.com/elescousim"
       [[params.footer.columns.links]]
-        label = "Tiktok"
+        label = "TikTok"
         url = "https://www.tiktok.com/@elescousim"
+      [[params.footer.columns.links]]
+        label = "Partner with us"
+        url = "/partners/"
 
 [mediaTypes."text/calendar"]
   suffixes = ["ics"]

@@ -1,0 +1,4 @@
+{{ define "main" }}
+{{ partial "page-hero.html" (dict "backHref" "/epexs/" "backLabel" "Back to EPEXS" "eyebrow" (.Params.eyebrow | default "EPEXS Archive") "title" .Title "lead" (.Description | default .Params.blurb)) }}
+{{ partial "flagship-single.html" . }}
+{{ end }}

@@ -1,0 +1,64 @@
+{{ define "main" }}
+{{ partial "page-hero.html" (dict "eyebrow" .Params.eyebrow "title" .Title "lead" .Params.lead) }}
+{{- $list := slice -}}
+{{- range $k, $v := hugo.Data.leadership }}{{ $list = $list | append (merge $v (dict "key" $k)) }}{{ end -}}
+{{- $sessions := sort $list "sort_order" "desc" -}}
+<section class="g-bg-white g-section">
+  <div class="g-container">
+    {{ with .Content }}<div class="g-prose" style="margin-bottom:var(--space-4)">{{ . }}</div>{{ end }}
+    {{ if $sessions }}
+    <div class="e-board" data-board>
+      <div class="e-board__bar">
+        <div class="e-section-head">
+          <span class="g-eyebrow">Council sessions</span>
+          <h2 style="margin:0">Leadership by academic session</h2>
+        </div>
+        {{ if gt (len $sessions) 1 }}
+        <label for="session-select">Academic session
+          <select id="session-select" class="e-board__select">
+            {{ range $i, $s := $sessions }}<option value="session-{{ $i }}">{{ $s.session }}{{ if eq $i 0 }} (current){{ end }}</option>{{ end }}
+          </select>
+        </label>
+        {{ end }}
+      </div>
+      {{ range $i, $s := $sessions }}
+      <div class="e-board__panel" id="session-{{ $i }}" data-session-panel {{ if ne $i 0 }}hidden{{ end }}>
+        {{ with $s.mt }}
+        <section class="e-board__group" aria-label="Majlis Tertinggi {{ $s.session }}">
+          <h2 class="e-board__subhead">Majlis Tertinggi (MT) — Session {{ $s.session }}</h2>
+          <div class="e-grid-3">
+            {{ range . }}{{ partial "member-card.html" (dict "member" . "level" "h3") }}{{ end }}
+          </div>
+        </section>
+        {{ end }}
+        {{ with $s.exco }}
+        <section class="e-board__group" aria-label="Executive Committee {{ $s.session }}">
+          <h2 class="e-board__subhead">Executive Committee (Exco)</h2>
+          <div class="e-grid-3">
+            {{ range . }}{{ partial "member-card.html" (dict "member" . "level" "h3") }}{{ end }}
+          </div>
+        </section>
+        {{ end }}
+      </div>
+      {{ end }}
+    </div>
+    {{ if gt (len $sessions) 1 }}
+    <script>
+      (function () {
+        var select = document.getElementById("session-select");
+        var panels = Array.prototype.slice.call(document.querySelectorAll("[data-session-panel]"));
+        if (!select || !panels.length) return;
+        select.addEventListener("change", function () {
+          panels.forEach(function (panel) {
+            panel.hidden = panel.id !== select.value;
+          });
+        });
+      })();
+    </script>
+    {{ end }}
+    {{ else }}
+    <p class="e-empty">No leadership sessions have been added yet.</p>
+    {{ end }}
+  </div>
+</section>
+{{ end }}

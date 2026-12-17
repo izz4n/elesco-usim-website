@@ -1,0 +1,13 @@
+{{- /* Council member card. Call with a dict:
+       {{ partial "member-card.html" (dict "member" . "level" "h3") }} */ -}}
+{{- $m := .member -}}
+{{- $level := .level | default "h3" -}}
+{{- $photo := $m.photo | default "/images/placeholders/member-avatar.svg" -}}
+<article class="e-member">
+  <img src="{{ partial "rel-src.html" $photo }}" alt="{{ $m.alt | default (printf "Portrait placeholder for %s" ($m.name | default "council member")) }}" loading="lazy" width="68" height="68">
+  <div class="e-member__body">
+    {{ with $m.position }}<span class="e-member__position">{{ . }}</span>{{ end }}
+    {{ if eq $level "h4" }}<h4 class="e-member__name">{{ $m.name }}</h4>{{ else }}<h3 class="e-member__name">{{ $m.name }}</h3>{{ end }}
+    {{ with $m.role }}<span class="e-member__role">{{ . }}</span>{{ end }}
+  </div>
+</article>

@@ -1,21 +1,27 @@
-{{- $hero := .Params.hero -}}
-{{- $chat := "" -}}{{- with site.Params.community -}}{{ $chat = .chat }}{{- end -}}
-
-{{- with $hero }}
+{{- with .Params.hero }}
 <section class="g-hero">
   <div class="g-container g-hero__grid">
     <div class="g-hero__content">
       {{ with .eyebrow }}<span class="g-eyebrow">{{ . }}</span>{{ end }}
       <h1>{{ .title | default site.Title | safeHTML }}</h1>
       {{ with .lead }}<p class="g-hero__lead">{{ . }}</p>{{ end }}
-      {{ if or .ctas $chat }}
-        <div class="g-row">
-          {{ range .ctas }}<a class="g-btn g-btn--lg g-btn--{{ .variant | default "primary" }}" href="{{ partial "rel-href.html" .url }}">{{ with .icon }}<i class="{{ . }}" aria-hidden="true"></i>{{ end }}{{ .label }}</a>{{ end }}
-          {{ with $chat }}<a class="g-btn g-btn--lg g-btn--secondary" href="{{ partial "rel-href.html" .url }}"{{ if not (hasPrefix .url "/") }} rel="noopener" target="_blank"{{ end }}><i class="fa-solid fa-comments" aria-hidden="true"></i> {{ .label | default (i18n "joinChat") }}</a>{{ end }}
+      {{ with .tags }}
+        <div class="e-hero-tags">
+          {{ range . }}<span class="e-hero-tag"><i class="fa-solid fa-circle-check" aria-hidden="true"></i>{{ . }}</span>{{ end }}
         </div>
       {{ end }}
+      {{ with .ctas }}
+        <div class="g-row">
+          {{ range . }}
+            <a class="g-btn g-btn--lg g-btn--{{ .variant | default "primary" }}" href="{{ partial "rel-href.html" .url }}"{{ if hasPrefix .url "http" }} target="_blank" rel="noopener"{{ end }}>{{ with .icon }}<i class="{{ . }}" aria-hidden="true"></i> {{ end }}{{ .label }}</a>
+          {{ end }}
+        </div>
+      {{ end }}
+      {{ with .location }}<span class="e-hero-location"><i class="fa-solid fa-location-dot" aria-hidden="true"></i>{{ . }}</span>{{ end }}
     </div>
-    {{ with .image }}<div class="g-hero__media"><img src="{{ partial "rel-src.html" . }}" alt="{{ site.Title }}"></div>{{ end }}
+    {{ with .image }}
+      <div class="g-hero__media"><img src="{{ partial "rel-src.html" . }}" alt="{{ $.Params.hero.imageAlt | default site.Title }}"></div>
+    {{ end }}
   </div>
 </section>
 {{ end }}

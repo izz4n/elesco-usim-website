@@ -1,0 +1,13 @@
+{{- /* Status pill for programs and flagship editions.
+       Usage: {{ partial "status-pill.html" "Open" }} */ -}}
+{{- $s := . | default "Upcoming" -}}
+{{- $key := lower $s -}}
+{{- if eq $key "open" -}}
+  <span class="e-status e-status--open"><i class="fa-solid fa-door-open" aria-hidden="true"></i> {{ $s }}</span>
+{{- else if eq $key "completed" -}}
+  <span class="e-status e-status--completed"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> {{ $s }}</span>
+{{- else if eq $key "cancelled" -}}
+  <span class="e-status e-status--completed"><i class="fa-solid fa-ban" aria-hidden="true"></i> {{ $s }}</span>
+{{- else -}}
+  <span class="e-status e-status--upcoming"><i class="fa-regular fa-clock" aria-hidden="true"></i> {{ $s }}</span>
+{{- end -}}

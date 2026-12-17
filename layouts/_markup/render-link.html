@@ -1,0 +1,9 @@
+{{- /* Markdown link hook: internal links starting with "/" are prefixed with
+       the baseURL subpath via rel-href.html so they work on GitHub Pages
+       project sites. External links open in a new tab. */ -}}
+{{- $dest := .Destination -}}
+{{- $external := or (hasPrefix $dest "http://") (hasPrefix $dest "https://") -}}
+{{- if and (hasPrefix $dest "/") (not (hasPrefix $dest "//")) -}}
+  {{- $dest = partial "rel-href.html" $dest -}}
+{{- end -}}
+<a href="{{ $dest }}"{{ with .Title }} title="{{ . }}"{{ end }}{{ if $external }} target="_blank" rel="noopener"{{ end }}>{{ .Text | safeHTML }}</a>

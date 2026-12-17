@@ -1,0 +1,4 @@
+{{ define "main" }}
+{{ partial "page-hero.html" (dict "backHref" "/giso/" "backLabel" "Back to GISO" "eyebrow" (.Params.eyebrow | default "GISO Archive") "title" .Title "lead" (.Description | default .Params.blurb)) }}
+{{ partial "flagship-single.html" . }}
+{{ end }}

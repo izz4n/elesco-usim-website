@@ -1,0 +1,30 @@
+{{ define "main" }}
+{{ partial "page-hero.html" (dict "eyebrow" .Params.eyebrow "title" .Title "lead" .Params.lead) }}
+{{- $partners := hugo.Data.partners -}}
+<section class="g-bg-white g-section">
+  <div class="g-container">
+    {{ with .Content }}<div class="g-prose" style="margin-bottom:var(--space-5);max-width:52rem">{{ . }}</div>{{ end }}
+    {{ with $partners }}
+    <div class="e-partners">
+      {{ range . }}
+      <article class="e-partner">
+        <img src="{{ partial "rel-src.html" (.logo | default "/images/placeholders/partner-logo.svg") }}" alt="{{ .alt | default (printf "%s logo placeholder" .name) }}" loading="lazy">
+        <h2 style="margin:0;font-size:var(--text-base);color:var(--text-strong);line-height:var(--leading-snug)">{{ .name }}</h2>
+        {{ with .category }}<span class="g-badge g-badge--soft">{{ . }}</span>{{ end }}
+        {{ with .role }}<p style="margin:0;font-size:var(--text-sm);color:var(--text-muted)">{{ . }}</p>{{ end }}
+        {{ with .url }}<a class="e-partner__link" href="{{ partial "rel-href.html" . }}" target="_blank" rel="noopener">Visit website <i class="fa-solid fa-arrow-up-right-from-square" style="font-size:.75em" aria-hidden="true"></i></a>{{ end }}
+      </article>
+      {{ end }}
+    </div>
+    {{ else }}
+      <p class="e-empty">Partner information will be published soon.</p>
+    {{ end }}
+    <div class="e-callout" style="margin-top:var(--space-5);max-width:56rem">
+      <i class="fa-solid fa-handshake" aria-hidden="true"></i>
+      <div>
+        <strong>Interested in partnering with ELESCO?</strong> We welcome industry talks, mentorships, sponsorship and joint outreach. Message us on <a href="https://www.instagram.com/elescousim" target="_blank" rel="noopener">Instagram @elescousim</a> or visit <a href="https://fkab.usim.edu.my/" target="_blank" rel="noopener">FKAB USIM</a>.
+      </div>
+    </div>
+  </div>
+</section>
+{{ end }}

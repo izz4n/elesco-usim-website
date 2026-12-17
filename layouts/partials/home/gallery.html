@@ -1,62 +1,73 @@
 {{- $albums := sort (where site.RegularPages "Section" "gallery") "Date" "desc" -}}
 {{- with $albums }}
-{{- /* Collect up to 2 highlight photos per recent album (max 8 slides) for the homepage carousel */ -}}
 {{- $highlightPhotos := slice -}}
+{{- $placeholderPhotos := slice -}}
 {{- range $albums -}}
   {{- $album := . -}}
   {{- with .Params.photos -}}
     {{- range first 2 . -}}
-      {{- if lt (len $highlightPhotos) 8 -}}
+      {{- if lt (len $highlightPhotos) 6 -}}
         {{- $desc := .caption | default .alt | default "" -}}
-        {{- $fullCaption := cond (ne $desc "") (printf "%s — %s" $album.Title $desc) $album.Title -}}
-        {{- $highlightPhotos = $highlightPhotos | append (dict
+        {{- $fullCaption := cond (ne $desc "") (printf "%s - %s" $album.Title $desc) $album.Title -}}
+        {{- $item := dict
           "image" .image
           "alt" (.alt | default $album.Title)
           "caption" $fullCaption
-        ) -}}
+        -}}
+        {{- if in .image "/placeholders/" -}}
+          {{- $placeholderPhotos = $placeholderPhotos | append $item -}}
+        {{- else if lt (len $highlightPhotos) 6 -}}
+          {{- $highlightPhotos = $highlightPhotos | append $item -}}
+        {{- end -}}
       {{- end -}}
     {{- end -}}
   {{- end -}}
 {{- end -}}
-
+{{- $highlightPhotos = $highlightPhotos | append $placeholderPhotos -}}
+{{- $highlightPhotos = first 6 $highlightPhotos -}}
+{{- $realAlbums := slice -}}
+{{- $placeholderAlbums := slice -}}
+{{- range $albums -}}
+  {{- $cover := "" -}}
+  {{- with .Params.photos }}{{ $cover = (index . 0).image }}{{ end -}}
+  {{- if and $cover (not (in $cover "/placeholders/")) -}}
+    {{- $realAlbums = $realAlbums | append . -}}
+  {{- else -}}
+    {{- $placeholderAlbums = $placeholderAlbums | append . -}}
+  {{- end -}}
+{{- end -}}
+{{- $featuredAlbums := $realAlbums | append $placeholderAlbums -}}
 <section class="g-bg-white g-section">
   <div class="g-container">
-    <div class="g-row" style="justify-content:space-between;align-items:flex-end">
-      <div class="g-section-head">
+    <div class="e-head-row">
+      <div class="e-section-head">
         <span class="g-eyebrow">Gallery</span>
-        <h2>Program &amp; Activity Highlights</h2>
+        <h2>Programme &amp; activity highlights</h2>
+        <p class="g-lead">Snapshots from EPEXS, workshops, outreach missions and everyday life at FKAB.</p>
       </div>
-      <a class="g-btn g-btn--ghost" href="{{ "gallery/" | relLangURL }}">
-        All Galleries <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
-      </a>
+      <a class="g-btn g-btn--ghost" href="{{ partial "rel-href.html" "/gallery/" }}">All galleries <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
     </div>
 
-    {{- /* Featured Highlights Carousel */ -}}
-    {{ partial "carousel.html" (dict "photos" $highlightPhotos "title" "Program & Activity Highlights") }}
+    {{ partial "carousel.html" (dict "photos" $highlightPhotos "title" "Programme & activity highlights") }}
 
-    {{- /* Latest 3 Album Cards for Direct Album Browsing */ -}}
-    <div class="g-grid-3" style="margin-top:var(--space-4)">
-      {{ range first 3 $albums }}
+    <div class="e-grid-3" style="margin-top:var(--space-4)">
+      {{ range first 3 $featuredAlbums }}
       {{- $album := . -}}
-      <article class="g-card g-gallery-card">
+      <article class="g-card">
         {{ with .Params.photos }}
           {{- $cover := index . 0 -}}
-          <a class="g-gallery-card__media" href="{{ $album.RelPermalink }}">
+          <a class="e-card-media" href="{{ $album.RelPermalink }}" tabindex="-1" aria-hidden="true">
             <img src="{{ partial "rel-src.html" $cover.image }}" alt="{{ $cover.alt | default $album.Title }}" loading="lazy">
           </a>
         {{ end }}
         <div class="g-card__body">
-          <div class="g-row" style="gap:0.5rem;align-items:center">
+          <div class="e-badge-row">
             {{ with .Params.session }}<span class="g-badge g-badge--soft">{{ . }}</span>{{ end }}
-            {{ with .Params.photos }}<span style="font-size:0.85rem;color:var(--text-muted)">{{ len . }} photos</span>{{ end }}
+            {{ with .Params.photos }}<span class="e-meta" style="font-size:var(--text-xs)"><span><i class="fa-regular fa-images" aria-hidden="true"></i>{{ len . }} photos</span></span>{{ end }}
           </div>
-          <h3 class="g-card__title">
-            <a href="{{ .RelPermalink }}" style="text-decoration:none;color:inherit">{{ .Title }}</a>
-          </h3>
+          <h3 class="g-card__title"><a href="{{ .RelPermalink }}">{{ .Title }}</a></h3>
           {{ if not .Date.IsZero }}
-            <p class="g-card__text" style="font-size:0.875rem;color:var(--text-muted)">
-              <i class="fa-solid fa-calendar-day" aria-hidden="true"></i> {{ .Date.Format "2 Jan 2006" }}
-            </p>
+            <div class="e-meta"><span><i class="fa-regular fa-calendar" aria-hidden="true"></i>{{ .Date.Format "2 Jan 2006" }}</span></div>
           {{ end }}
         </div>
       </article>
@@ -64,29 +75,4 @@
     </div>
   </div>
 </section>
-
-<style>
-  .g-gallery-card__media {
-    position: relative;
-    display: block;
-    width: 100%;
-    aspect-ratio: 16 / 10;
-    overflow: hidden;
-    background: var(--surface-ink, #0b1f3a);
-  }
-
-  .g-gallery-card__media img {
-    width: 100% !important;
-    height: 100% !important;
-    max-width: none !important;
-    object-fit: cover !important;
-    object-position: center;
-    display: block;
-    transition: transform 0.35s ease;
-  }
-
-  .g-gallery-card:hover .g-gallery-card__media img {
-    transform: scale(1.03);
-  }
-</style>
 {{ end }}

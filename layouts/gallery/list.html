@@ -1,43 +1,36 @@
 {{ define "main" }}
+{{ partial "page-hero.html" (dict "eyebrow" .Params.eyebrow "title" .Title "lead" (.Params.lead | default .Description)) }}
+{{- $albums := sort .Pages "Date" "desc" -}}
 <section class="g-bg-white g-section">
   <div class="g-container">
-    <div class="g-section-head">
-      <span class="g-eyebrow">Galeri</span>
-      <h1>{{ .Title | default "Galeri Program" }}</h1>
-      {{ with .Description }}<p class="g-lead">{{ . }}</p>{{ end }}
-    </div>
-
-    {{ $albums := sort .Pages "Date" "desc" }}
+    {{ with .Content }}<div class="g-prose" style="margin-bottom:var(--space-5);max-width:52rem">{{ . }}</div>{{ end }}
     {{ if $albums }}
-    <div class="g-grid-3" style="margin-top:var(--space-5)">
+    <div class="e-grid-3">
       {{ range $albums }}
       {{- $album := . -}}
       <article class="g-card">
         {{ with .Params.photos }}
           {{- $cover := index . 0 -}}
-          <a href="{{ $album.RelPermalink }}" style="display:block">
-            <img src="{{ partial "rel-src.html" $cover.image }}" alt="{{ $cover.alt | default $album.Title }}" style="width:100%;height:210px;object-fit:cover;display:block">
+          <a class="e-card-media" href="{{ $album.RelPermalink }}" tabindex="-1" aria-hidden="true">
+            <img src="{{ partial "rel-src.html" $cover.image }}" alt="{{ $cover.alt | default $album.Title }}" loading="lazy">
           </a>
         {{ end }}
         <div class="g-card__body">
-          <div class="g-row" style="gap:0.5rem;align-items:center">
+          <div class="e-badge-row">
             {{ with .Params.session }}<span class="g-badge g-badge--soft">{{ . }}</span>{{ end }}
-            {{ with .Params.photos }}<span style="font-size:0.85rem;color:var(--text-muted)">{{ len . }} foto</span>{{ end }}
+            {{ with .Params.photos }}<span class="e-meta" style="font-size:var(--text-xs)"><span><i class="fa-regular fa-images" aria-hidden="true"></i>{{ len . }} photos</span></span>{{ end }}
           </div>
-          <h2 class="g-card__title" style="font-size:1.2rem">
-            <a href="{{ .RelPermalink }}" style="text-decoration:none;color:inherit">{{ .Title }}</a>
-          </h2>
+          <h2 class="g-card__title" style="font-size:var(--text-lg)"><a href="{{ .RelPermalink }}">{{ .Title }}</a></h2>
+          {{ with .Description }}<p class="g-card__text">{{ . }}</p>{{ end }}
           {{ if not .Date.IsZero }}
-            <p class="g-card__text" style="font-size:0.875rem;color:var(--text-muted)">
-              <i class="fa-solid fa-calendar-day" aria-hidden="true"></i> {{ .Date.Format "2 Jan 2006" }}
-            </p>
+            <div class="e-meta"><span><i class="fa-regular fa-calendar" aria-hidden="true"></i>{{ .Date.Format "2 Jan 2006" }}</span></div>
           {{ end }}
         </div>
       </article>
       {{ end }}
     </div>
     {{ else }}
-      <p style="margin-top:var(--space-4);color:var(--text-muted)">Belum ada album galeri dimuat naik.</p>
+      <p class="e-empty">No gallery albums have been uploaded yet.</p>
     {{ end }}
   </div>
 </section>

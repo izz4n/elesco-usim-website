@@ -1,0 +1,22 @@
+{{- /* Announcement card. Pass an announcement page as context. */ -}}
+{{- $banner := .Params.banner | default "/images/placeholders/announcement-banner.svg" -}}
+<article class="g-card e-announce-card">
+  <a class="e-card-media" href="{{ .RelPermalink }}" tabindex="-1" aria-hidden="true">
+    <img src="{{ partial "rel-src.html" $banner }}" alt="{{ .Params.bannerAlt | default (printf "%s banner placeholder" .Title) }}" loading="lazy">
+  </a>
+  <div class="g-card__body">
+    <div class="e-badge-row">
+      {{ with .Params.category }}<span class="g-badge g-badge--soft">{{ . }}</span>{{ end }}
+      {{ if .Params.pinned }}<span class="e-status e-status--pinned"><i class="fa-solid fa-thumbtack" aria-hidden="true"></i> Pinned</span>{{ end }}
+      {{ if not .Date.IsZero }}<span class="e-meta" style="font-size:var(--text-xs)"><span><i class="fa-regular fa-calendar" aria-hidden="true"></i>{{ .Date.Format "2 Jan 2006" }}</span></span>{{ end }}
+    </div>
+    <h3 class="g-card__title"><a href="{{ .RelPermalink }}">{{ .Title }}</a></h3>
+    <p class="g-card__text">{{ .Description | default (.Summary | plainify | truncate 150) }}</p>
+    <div class="g-card__footer">
+      <a class="g-btn g-btn--ghost g-btn--sm" href="{{ .RelPermalink }}">Read more <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+      {{ with .Params.actionUrl }}
+        <a class="g-btn g-btn--outline g-btn--sm" href="{{ partial "rel-href.html" . }}"{{ if hasPrefix . "http" }} target="_blank" rel="noopener"{{ end }}>{{ $.Params.actionLabel | default "Open link" }}</a>
+      {{ end }}
+    </div>
+  </div>
+</article>

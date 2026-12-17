@@ -1,0 +1,15 @@
+{{- /* schema.org NewsArticle JSON-LD for an announcement page. */ -}}
+{{- $ld := dict
+  "@context" "https://schema.org"
+  "@type" "NewsArticle"
+  "headline" .Title
+  "datePublished" (.Date.Format "2006-01-02T15:04:05Z07:00")
+  "dateModified" (.Lastmod.Format "2006-01-02T15:04:05Z07:00")
+  "url" .Permalink
+  "mainEntityOfPage" .Permalink
+  "description" (.Description | default (.Summary | plainify | truncate 200))
+  "publisher" (dict "@type" "Organization" "name" site.Title "url" site.Home.Permalink)
+-}}
+{{- with .Params.category }}{{ $ld = merge $ld (dict "articleSection" .) }}{{ end -}}
+{{- with .Params.banner }}{{ $ld = merge $ld (dict "image" (partial "abs-url.html" .)) }}{{ end -}}
+<script type="application/ld+json">{{ $ld | jsonify | safeJS }}</script>

@@ -32,11 +32,12 @@
 {{- $photos := slice -}}
 {{- range $rawPhotos -}}
   {{- if reflect.IsMap . -}}
+    {{- $photo := . -}}
     {{- with .image -}}
       {{- $photos = $photos | append (dict
         "image" .
-        "alt" ($.alt | default $fallbackTitle)
-        "caption" ($.caption | default $.alt | default $fallbackTitle)
+        "alt" ($photo.alt | default $fallbackTitle)
+        "caption" ($photo.caption | default $photo.alt | default $fallbackTitle)
       ) -}}
     {{- end -}}
   {{- else if reflect.IsString . -}}

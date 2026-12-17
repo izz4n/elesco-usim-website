@@ -1,46 +1,17 @@
-# Truly Madly Riley: per-site overrides of the theme's UI strings, re-voiced
-# for a personal site (events are an influencer's appearances). Keys not
-# listed here fall back to the theme's i18n/en.toml. The full key set maps
-# 1:1 to STRINGS in astro-theme-popular's demos/superfan/config.ts (see PARITY.md).
+# Site UI strings. Keys not listed here fall back to the Popular theme's
+# i18n/en.toml defaults.
 
-[nextMeetup]
-other = "Next appearance"
+[skipToContent]
+other = "Skip to content"
 
-[rsvp]
-other = "Details"
+[primaryNav]
+other = "Primary"
 
-[rsvpExternal]
-other = "Event details"
+[toggleMenu]
+other = "Toggle menu"
 
-[allEvents]
-other = "All appearances"
+[copyCode]
+other = "Copy code"
 
-[comingUp]
-other = "On the calendar"
-
-[upcomingEvents]
-other = "Upcoming appearances"
-
-[upcomingLead]
-other = "Podcasts, panels, popups and the occasional conference. Come say hi after."
-
-[noUpcomingEvents]
-other = "Nothing booked right now. Invite me to your thing, or your karaoke night."
-
-[pastEvents]
-other = "Past appearances"
-
-[latestFromCommunity]
-other = "Latest news & obsessions"
-
-[readTheBlog]
-other = "Read the news"
-
-[eyebrowBlog]
-other = "News"
-
-[eyebrowEvents]
-other = "Appearances"
-
-[eyebrowDocs]
-other = "Guides"
+[checklistDone]
+other = "done"

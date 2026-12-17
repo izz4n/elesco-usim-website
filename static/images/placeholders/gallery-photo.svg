@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" role="img" aria-label="Gallery photo placeholder">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#16304F"/>
+      <stop offset="1" stop-color="#0A1526"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="800" fill="url(#bg)"/>
+  <g fill="none" stroke="#C3A364" stroke-width="6" stroke-linejoin="round">
+    <rect x="450" y="260" width="300" height="220" rx="20"/>
+    <circle cx="600" cy="360" r="52"/>
+    <path d="M520 480 L575 415 L620 455 L660 420 L700 480"/>
+  </g>
+  <text x="600" y="590" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="42" font-weight="700" fill="#F4F1EA">Gallery Photo</text>
+  <text x="600" y="640" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="24" fill="#C3A364">Replace with an event photo</text>
+  <text x="600" y="740" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="20" font-weight="700" letter-spacing="4" fill="#A8A290">ELESCO FKAB USIM</text>
+</svg>

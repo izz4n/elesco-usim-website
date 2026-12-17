@@ -1,0 +1,45 @@
+{{- /* Site SEO + Open Graph override.
+       Improvements over the theme default:
+       - Page images are picked from image/banner/poster front matter.
+       - SVG images fall back to the raster site OG card so social previews render.
+       - og:image:width/height/type are emitted for the default 1200x630 PNG.
+       - Structured data is added for programs (Event) and announcements (NewsArticle). */ -}}
+{{- $desc := .Description | default .Summary | default site.Params.description -}}
+<meta name="description" content="{{ $desc | plainify | truncate 160 }}">
+{{ with site.Title }}<meta property="og:site_name" content="{{ . }}">
+{{ end -}}
+<meta property="og:locale" content="{{ replace (site.Language.Lang | default "en") "-" "_" }}">
+<meta property="og:title" content="{{ if .IsHome }}{{ site.Title | default site.Params.tagline }}{{ else }}{{ .Title }}{{ end }}">
+<meta property="og:description" content="{{ $desc | plainify | truncate 200 }}">
+<meta property="og:type" content="{{ if .IsPage }}article{{ else }}website{{ end }}">
+<meta property="og:url" content="{{ .Permalink }}">
+<link rel="canonical" href="{{ .Permalink }}">
+{{- with site.Params.seo }}{{ if and .noindexTaxonomies (in (slice "taxonomy" "term") $.Kind) }}
+<meta name="robots" content="noindex,follow">{{ end }}{{ end -}}
+{{- if .IsPage }}
+  {{ with .PublishDate }}<meta property="article:published_time" content="{{ .Format "2006-01-02T15:04:05Z07:00" }}">{{ end }}
+  {{ with .Lastmod }}<meta property="article:modified_time" content="{{ .Format "2006-01-02T15:04:05Z07:00" }}">{{ end }}
+  {{ range .Params.tags }}<meta property="article:tag" content="{{ . }}">{{ end }}
+{{- end }}
+{{- $img := .Params.image | default .Params.banner | default .Params.poster | default site.Params.ogImage -}}
+{{- if and $img (hasSuffix (lower $img) ".svg") -}}
+  {{- $img = site.Params.ogImage -}}
+{{- end -}}
+{{- $imgAbs := partial "abs-url.html" $img -}}
+{{ with $img }}
+<meta property="og:image" content="{{ $imgAbs }}">
+<meta property="og:image:alt" content="{{ $.Params.imageAlt | default $.Params.bannerAlt | default $.Params.posterAlt | default (cond $.IsHome site.Title $.Title) }}">
+{{- if eq $img site.Params.ogImage }}
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:type" content="image/png">
+{{- end }}
+{{ end -}}
+<meta name="twitter:card" content="{{ if $img }}summary_large_image{{ else }}summary{{ end }}">
+{{ with $img }}<meta name="twitter:image" content="{{ $imgAbs }}">{{ end }}
+<meta name="twitter:title" content="{{ if .IsHome }}{{ site.Title }}{{ else }}{{ .Title }}{{ end }}">
+<meta name="twitter:description" content="{{ $desc | plainify | truncate 200 }}">
+{{ with .OutputFormats.Get "RSS" }}<link rel="alternate" type="application/rss+xml" href="{{ .RelPermalink }}" title="{{ site.Title }}">{{ end }}
+{{- if .IsHome }}{{ partial "jsonld-org.html" . }}{{ end -}}
+{{- if and .IsPage (eq .Section "programs") }}{{ partial "jsonld-program.html" . }}{{ end -}}
+{{- if and .IsPage (eq .Section "announcements") }}{{ partial "jsonld-announcement.html" . }}{{ end -}}

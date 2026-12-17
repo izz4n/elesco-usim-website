@@ -1,0 +1,22 @@
+{{- $pages := where site.RegularPages "Section" "announcements" -}}
+{{- if $pages }}
+{{- $latest := $pages.ByDate.Reverse -}}
+{{- $items := slice -}}
+{{- range $latest }}{{ if and .Params.pinned (lt (len $items) 3) }}{{ $items = $items | append . }}{{ end }}{{ end -}}
+{{- range $latest }}{{ if lt (len $items) 3 }}{{ if not (in $items .) }}{{ $items = $items | append . }}{{ end }}{{ end }}{{ end -}}
+<section class="g-bg-white g-section">
+  <div class="g-container">
+    <div class="e-head-row">
+      <div class="e-section-head">
+        <span class="g-eyebrow">Noticeboard</span>
+        <h2>Latest announcements</h2>
+        <p class="g-lead">Official notices, recruitment calls and updates for the ELESCO community.</p>
+      </div>
+      <a class="g-btn g-btn--ghost" href="{{ partial "rel-href.html" "/announcements/" }}">All announcements <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+    </div>
+    <div class="e-grid-3" style="margin-top:var(--space-4)">
+      {{ range $items }}{{ partial "announcement-card.html" . }}{{ end }}
+    </div>
+  </div>
+</section>
+{{ end }}

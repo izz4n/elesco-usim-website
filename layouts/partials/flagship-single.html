@@ -1,0 +1,28 @@
+{{- $defaultPoster := printf "/images/placeholders/%s-poster.svg" .Section -}}
+{{- $parent := .Parent -}}
+{{- $backLabel := printf "Back to %s" (upper .Section) -}}
+<section class="g-bg-white g-section">
+  <div class="g-container">
+    <div class="e-detail">
+      <div class="e-detail__media">
+        <img src="{{ partial "rel-src.html" (.Params.poster | default $defaultPoster) }}" alt="{{ .Params.posterAlt | default (printf "%s poster placeholder" .Title) }}">
+      </div>
+      <aside class="e-panel">
+        <div class="e-badge-row">
+          {{ with .Params.status }}{{ partial "status-pill.html" . }}{{ end }}
+          {{ with .Params.edition }}<span class="g-badge g-badge--soft">Edition {{ . }}</span>{{ end }}
+        </div>
+        <h2>Edition details</h2>
+        <ul class="e-panel__list">
+          {{ with .Params.theme }}<li><i class="fa-solid fa-lightbulb" aria-hidden="true"></i><span><strong>Theme:</strong> {{ . }}</span></li>{{ end }}
+          {{ with .Params.eventDateLabel }}<li><i class="fa-regular fa-calendar" aria-hidden="true"></i><span><strong>Date:</strong> {{ . }}</span></li>{{ end }}
+          {{ with .Params.venue }}<li><i class="fa-solid fa-location-dot" aria-hidden="true"></i><span><strong>Venue:</strong> {{ . }}</span></li>{{ end }}
+        </ul>
+        {{ with $parent }}
+          <a class="g-btn g-btn--outline" href="{{ .RelPermalink }}"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> {{ $backLabel }}</a>
+        {{ end }}
+      </aside>
+    </div>
+    {{ with .Content }}<div class="g-prose" style="margin-top:var(--space-5);max-width:56rem">{{ . }}</div>{{ end }}
+  </div>
+</section>

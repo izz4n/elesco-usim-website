@@ -1,0 +1,27 @@
+{{- /* Program card. Pass a program page as context. */ -}}
+{{- $poster := .Params.poster | default "/images/placeholders/program-poster.svg" -}}
+{{- $status := .Params.status | default "Upcoming" -}}
+<article class="g-card e-program-card">
+  <a class="e-card-media" href="{{ .RelPermalink }}" tabindex="-1" aria-hidden="true">
+    <img src="{{ partial "rel-src.html" $poster }}" alt="{{ .Params.posterAlt | default (printf "%s poster placeholder" .Title) }}" loading="lazy">
+  </a>
+  <div class="g-card__body">
+    <div class="e-badge-row">
+      {{ partial "status-pill.html" $status }}
+      {{ with .Params.category }}<span class="g-badge g-badge--soft">{{ . }}</span>{{ end }}
+      {{ if .Params.pinned }}<span class="e-status e-status--pinned"><i class="fa-solid fa-thumbtack" aria-hidden="true"></i> Featured</span>{{ end }}
+    </div>
+    <h3 class="g-card__title"><a href="{{ .RelPermalink }}">{{ .Title }}</a></h3>
+    <div class="e-meta">
+      {{ if not .Date.IsZero }}<span><i class="fa-regular fa-calendar" aria-hidden="true"></i>{{ .Date.Format "2 Jan 2006" }}</span>{{ end }}
+      {{ with .Params.venue }}<span><i class="fa-solid fa-location-dot" aria-hidden="true"></i>{{ . }}</span>{{ end }}
+    </div>
+    <p class="g-card__text">{{ .Description | default (.Summary | plainify | truncate 140) }}</p>
+    <div class="g-card__footer">
+      <a class="g-btn g-btn--ghost g-btn--sm" href="{{ .RelPermalink }}">Details <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+      {{ if and (eq $status "Open") .Params.registrationUrl }}
+        <a class="g-btn g-btn--primary g-btn--sm" href="{{ partial "rel-href.html" .Params.registrationUrl }}"{{ if hasPrefix .Params.registrationUrl "http" }} target="_blank" rel="noopener"{{ end }}>{{ .Params.registrationLabel | default "Register" }} <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+      {{ end }}
+    </div>
+  </div>
+</article>

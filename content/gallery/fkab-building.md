@@ -1,15 +1,16 @@
 +++
-title = "FKAB Building — Main Building"
-date = 2026-07-15
+title = "FKAB Building — Home of ELESCO"
+description = "Views of the Faculty of Engineering & Built Environment (FKAB) at Universiti Sains Islam Malaysia."
+date = 2026-08-20
 session = "2025/2026"
 
 [[photos]]
   image = "/gallery/fkab-building/exterior.jpg"
-  alt = "FKAB Building from outside"
-  caption = "FKAB Building from outside."
+  alt = "FKAB building exterior at Universiti Sains Islam Malaysia"
+  caption = "FKAB building from outside."
 
 [[photos]]
   image = "/gallery/fkab-building/front.jpg"
-  alt = "FKAB Building from the front, with sign"
-  caption = "FKAB Building from the front, with sign."
+  alt = "Front entrance of the FKAB building with its sign"
+  caption = "FKAB main entrance and faculty sign."
 +++

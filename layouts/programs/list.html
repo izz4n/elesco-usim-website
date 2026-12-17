@@ -1,0 +1,55 @@
+{{ define "main" }}
+{{ partial "page-hero.html" (dict "eyebrow" .Params.eyebrow "title" .Title "lead" .Params.lead) }}
+{{- $pinned := slice -}}
+{{- $others := slice -}}
+{{- range .Pages.ByDate.Reverse -}}
+  {{- if .Params.pinned }}{{ $pinned = $pinned | append . }}{{ else }}{{ $others = $others | append . }}{{ end -}}
+{{- end -}}
+<section class="g-bg-white g-section">
+  <div class="g-container">
+    {{ with .Content }}<div class="g-prose" style="margin-bottom:var(--space-5);max-width:52rem">{{ . }}</div>{{ end }}
+    {{ if .Pages }}
+      <div class="e-filters" role="group" aria-label="Filter programs by status">
+        <button type="button" class="g-filter is-active" data-program-filter="all" aria-pressed="true">All</button>
+        <button type="button" class="g-filter" data-program-filter="open" aria-pressed="false">Open</button>
+        <button type="button" class="g-filter" data-program-filter="upcoming" aria-pressed="false">Upcoming</button>
+        <button type="button" class="g-filter" data-program-filter="completed" aria-pressed="false">Completed</button>
+      </div>
+      <div class="e-grid-3" data-program-grid>
+        {{ range $pinned }}<div class="e-program-item" data-status="{{ lower .Params.status }}">{{ partial "program-card.html" . }}</div>{{ end }}
+        {{ range $others }}<div class="e-program-item" data-status="{{ lower .Params.status }}">{{ partial "program-card.html" . }}</div>{{ end }}
+      </div>
+      <p class="e-empty" data-program-empty hidden>No programs match this filter right now.</p>
+    {{ else }}
+      <p class="e-empty">No programs have been published yet.</p>
+    {{ end }}
+  </div>
+</section>
+{{ if .Pages }}
+<script>
+  (function () {
+    var buttons = Array.prototype.slice.call(document.querySelectorAll("[data-program-filter]"));
+    var items = Array.prototype.slice.call(document.querySelectorAll(".e-program-item"));
+    var empty = document.querySelector("[data-program-empty]");
+    if (!buttons.length) return;
+    buttons.forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var filter = btn.getAttribute("data-program-filter");
+        var visible = 0;
+        buttons.forEach(function (b) {
+          var active = b === btn;
+          b.classList.toggle("is-active", active);
+          b.setAttribute("aria-pressed", active ? "true" : "false");
+        });
+        items.forEach(function (item) {
+          var match = filter === "all" || item.getAttribute("data-status") === filter;
+          item.hidden = !match;
+          if (match) visible++;
+        });
+        if (empty) empty.hidden = visible > 0;
+      });
+    });
+  })();
+</script>
+{{ end }}
+{{ end }}

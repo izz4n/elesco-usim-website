@@ -1,57 +1,30 @@
-{{- $sessions := sort hugo.Data.leadership "sort_order" "desc" -}}
-{{- with $sessions }}
-<section class="g-bg-tertiary g-section">
+{{- $sessions := slice -}}
+{{- range $k, $v := hugo.Data.leadership }}{{ $sessions = $sessions | append $v }}{{ end -}}
+{{- $sessions = sort $sessions "sort_order" "desc" -}}
+{{- if $sessions }}{{ with index $sessions 0 }}
+{{- $head := $.Params.leadershipHead | default dict -}}
+<section class="g-bg-wash-soft g-section">
   <div class="g-container">
-    <div class="g-row" style="justify-content:space-between;align-items:flex-end;gap:1rem">
-      <div class="g-section-head">
-        <span class="g-eyebrow">Kepimpinan</span>
-        <h2>Majlis Tertinggi &amp; Exco ELESCO</h2>
+    <div class="e-head-row">
+      <div class="e-section-head">
+        <span class="g-eyebrow">{{ $head.eyebrow | default "Leadership" }}</span>
+        <h2>{{ $head.title | default "Meet the council" }}</h2>
+        <p class="g-lead">Session {{ .session }}{{ with $head.lead }} · {{ . }}{{ end }}</p>
       </div>
-      <label>
-        <span class="sr-only">Pilih Sesi</span>
-        <select id="session-select" class="g-btn g-btn--outline" onchange="switchSession(this.value)">
-          {{ range $i, $s := . }}
-            <option value="sesi-{{ $i }}" {{ if eq $i 0 }}selected{{ end }}>Sesi {{ $s.session }}</option>
-          {{ end }}
-        </select>
-      </label>
+      <a class="g-btn g-btn--ghost" href="{{ partial "rel-href.html" "/leadership/" }}">All sessions &amp; council <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
     </div>
-
-    {{ range $i, $s := . }}
-    <div id="sesi-{{ $i }}" class="elesco-session-panel" {{ if ne $i 0 }}hidden{{ end }}>
-      <h3 style="margin-top:1.5rem">Majlis Tertinggi (MT)</h3>
-      <div class="g-grid-3">
-        {{ range $s.mt }}
-        {{- $member := . -}}
-        <div class="g-card"><div class="g-card__body">
-          {{ with .photo }}<img src="{{ partial "rel-src.html" . }}" alt="{{ $member.alt | default $member.name }}" style="width:72px;height:72px;border-radius:50%;object-fit:cover">{{ end }}
-          <span class="g-eyebrow">{{ .position }}</span>
-          <h4 class="g-card__title">{{ .name }}</h4>
-          {{ with .role }}<p class="g-card__text">{{ . }}</p>{{ end }}
-        </div></div>
-        {{ end }}
-      </div>
-
-      <h3 style="margin-top:2rem">Barisan Exco</h3>
-      <div class="g-grid-3">
-        {{ range $s.exco }}
-        {{- $member := . -}}
-        <div class="g-card"><div class="g-card__body">
-          {{ with .photo }}<img src="{{ partial "rel-src.html" . }}" alt="{{ $member.alt | default $member.name }}" style="width:72px;height:72px;border-radius:50%;object-fit:cover">{{ end }}
-          <span class="g-eyebrow">{{ .position }}</span>
-          <h4 class="g-card__title">{{ .name }}</h4>
-          {{ with .role }}<p class="g-card__text">{{ . }}</p>{{ end }}
-        </div></div>
-        {{ end }}
-      </div>
+    {{ with .mt }}
+    <h3 class="e-board__subhead" style="margin-top:var(--space-4)">Majlis Tertinggi (MT)</h3>
+    <div class="e-grid-3">
+      {{ range . }}{{ partial "member-card.html" (dict "member" . "level" "h4") }}{{ end }}
+    </div>
+    {{ end }}
+    {{ with .exco }}
+    <h3 class="e-board__subhead" style="margin-top:1.75rem">Executive Committee (Exco)</h3>
+    <div class="e-grid-3">
+      {{ range . }}{{ partial "member-card.html" (dict "member" . "level" "h4") }}{{ end }}
     </div>
     {{ end }}
   </div>
 </section>
-
-<script>
-  function switchSession(id) {
-    document.querySelectorAll('.elesco-session-panel').forEach(el => el.hidden = (el.id !== id));
-  }
-</script>
-{{ end }}
+{{ end }}{{ end }}
