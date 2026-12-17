@@ -100,25 +100,26 @@ buildFuture = true
       url = "mailto:hello@example.com"
       variant = "outline"
 
-  [params.demoBar]
-    current = "superfan"
-    repo = "https://github.com/Mariatta/hugo-theme-popular"
-    [[params.demoBar.links]]
-      slug = "aquarium"
-      label = "Aquarium"
-      icon = "fa-solid fa-fish"
-    [[params.demoBar.links]]
-      slug = "foodie"
-      label = "Foodie"
-      icon = "fa-solid fa-utensils"
-    [[params.demoBar.links]]
-      slug = "kdrama"
-      label = "KDrama"
-      icon = "fa-solid fa-tv"
-    [[params.demoBar.links]]
-      slug = "superfan"
-      label = "Superfan"
-      icon = "fa-solid fa-star"
+# demo bar, currently commented to disable
+#  [params.demoBar]
+#    current = "superfan"
+#    repo = "https://github.com/Mariatta/hugo-theme-popular"
+#    [[params.demoBar.links]]
+#      slug = "aquarium"
+#      label = "Aquarium"
+#      icon = "fa-solid fa-fish"
+#    [[params.demoBar.links]]
+#      slug = "foodie"
+#      label = "Foodie"
+#      icon = "fa-solid fa-utensils"
+#    [[params.demoBar.links]]
+#      slug = "kdrama"
+#      label = "KDrama"
+#      icon = "fa-solid fa-tv"
+#    [[params.demoBar.links]]
+#      slug = "superfan"
+#      label = "Superfan"
+#      icon = "fa-solid fa-star"
 
   [[params.social]]
     label = "Instagram"
