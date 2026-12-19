@@ -27,7 +27,7 @@ buildDrafts = false
 # ---------------------------------------------------------------------------
 [params.appearance]
   palette = "blueprint"
-  defaultTheme = "light"
+  defaultTheme = "dark"
 
 [[menu.main]]
   name = "About"
