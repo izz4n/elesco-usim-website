@@ -34,16 +34,16 @@ buildDrafts = false
   url = "/about/"
   weight = 10
 [[menu.main]]
-  name = "Programmes"
+  name = "Program"
   url = "/programs/"
   weight = 20
 [[menu.main]]
-  name = "Announcements"
+  name = "Announcement"
   url = "/announcements/"
   weight = 30
 [[menu.main]]
   identifier = "flagships"
-  name = "Flagships"
+  name = "Flagship"
   url = "/epexs/"
   weight = 40
 [[menu.main]]
