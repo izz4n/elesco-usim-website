@@ -1,4 +1,6 @@
 +++
+draft = true
+sample = true
 title = "Career Clinic 2026: CV & LinkedIn Review"
 date = 2026-11-21T10:00:00+08:00
 description = "A drop-in clinic where students reviewed their CVs and professional profiles with ELESCO alumni and industry volunteers."

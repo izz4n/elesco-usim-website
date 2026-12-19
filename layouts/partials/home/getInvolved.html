@@ -2,7 +2,6 @@
 <section class="g-bg-wash g-section" id="get-involved">
   <div class="g-container">
     <div class="e-section-head e-section-head--center">
-      {{ with .eyebrow }}<span class="g-eyebrow">{{ . }}</span>{{ end }}
       <h2>{{ .title }}</h2>
       {{ with .lead }}<p class="g-lead">{{ . }}</p>{{ end }}
     </div>
@@ -25,6 +24,9 @@
         <div class="g-row">
           {{ range .ctas }}
             <a class="g-btn g-btn--{{ .variant | default "primary" }} g-btn--sm" href="{{ partial "rel-href.html" .url }}"{{ if hasPrefix .url "http" }} target="_blank" rel="noopener"{{ end }}>{{ with .icon }}<i class="{{ . }}" aria-hidden="true"></i> {{ end }}{{ .label }}</a>
+          {{ end }}
+          {{ with site.Params.contactEmail }}
+            <a class="g-btn g-btn--outline g-btn--sm" href="mailto:{{ . }}"><i class="fa-solid fa-envelope" aria-hidden="true"></i> Email ELESCO</a>
           {{ end }}
         </div>
         {{ with .location }}<span class="e-location"><i class="fa-solid fa-location-dot" aria-hidden="true"></i>{{ . }}</span>{{ end }}

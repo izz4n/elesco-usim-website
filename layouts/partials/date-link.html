@@ -1,0 +1,16 @@
+{{- /* Clickable date that deep-links to the matching day on the calendar
+       timeline. Call with a dict:
+         date   (time.Time, required)
+         format (Go date layout, default "2 Jan 2006")
+         class  (optional extra classes; defaults to "e-date-link")
+         icon   (optional bool, default true — hide for inline use next to an
+                 existing calendar icon)
+       The visible <time> stays readable; the aria-label adds the calendar
+       context that the date alone would not communicate. */ -}}
+{{- $date := .date -}}
+{{- $format := .format | default "2 Jan 2006" -}}
+{{- $class := .class | default "e-date-link" -}}
+{{- $icon := true -}}
+{{- if isset . "icon" -}}{{- $icon = .icon -}}{{- end -}}
+{{- $href := printf "%s#day-%s" (partial "rel-href.html" "/calendar/") ($date.Format "2006-01-02") -}}
+<a class="{{ $class }}" href="{{ $href }}" aria-label="{{ $date.Format "2 January 2006" }}: view in the calendar">{{ if $icon }}<i class="fa-regular fa-calendar" aria-hidden="true"></i>{{ end }}<time datetime="{{ $date.Format "2006-01-02" }}">{{ $date.Format $format }}</time></a>

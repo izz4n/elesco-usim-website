@@ -1,4 +1,6 @@
 +++
+draft = true
+sample = true
 title = "Volunteer Recruitment: GISO 2027 Outreach Mission"
 date = 2026-12-14T12:00:00+08:00
 description = "ELESCO is recruiting student volunteers for the GISO 2027 outreach mission, focusing on solar lighting and STEM sessions for rural schools."

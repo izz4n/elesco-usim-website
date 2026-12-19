@@ -1,4 +1,6 @@
 +++
+draft = true
+sample = true
 title = "ELESCO Industry Night 2027"
 date = 2027-03-06T19:30:00+08:00
 description = "An evening with alumni and industry guests sharing career paths, internship advice and what employers look for in EEE graduates."

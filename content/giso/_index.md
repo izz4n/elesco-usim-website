@@ -7,16 +7,14 @@ short = "GISO"
 fullName = "Global Islamic Student Outreach"
 edition = "2027"
 theme = "Light for the Interior: Solar & STEM Outreach"
-status = "Open"
-eventDateLabel = "12–19 June 2027"
-venue = "Bario, Sarawak (proposed)"
+status = "Upcoming"
+eventDateLabel = "2027 (dates to be confirmed)"
+venue = "To be confirmed"
 poster = "/images/placeholders/giso-poster.svg"
 posterAlt = "GISO 2027 poster placeholder"
 blurb = "Volunteers will install solar reading lamps and run basic circuit and STEM sessions with rural partner schools."
 chips = ["Solar Lighting", "STEM Sessions", "Volunteer Mission"]
 archiveTitle = "Past missions"
-registrationUrl = "/announcements/giso-2027-volunteer-recruitment/"
-registrationLabel = "Volunteer with GISO"
 +++
 
 GISO is ELESCO's community outreach flagship. Each mission brings students off campus to work alongside communities on practical projects — combining technical problem-solving with service and reflection.
@@ -30,4 +28,4 @@ GISO is ELESCO's community outreach flagship. Each mission brings students off c
 
 ## Join the mission
 
-Volunteer recruitment for GISO 2027 is open — see the [recruitment announcement](/announcements/giso-2027-volunteer-recruitment/) for details. Follow [@elescousim on Instagram](https://www.instagram.com/elescousim) for training schedules and mission updates.
+GISO 2027 is in planning. Volunteer recruitment details will be announced on [@elescousim on Instagram](https://www.instagram.com/elescousim).

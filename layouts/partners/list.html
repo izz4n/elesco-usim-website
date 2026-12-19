@@ -1,14 +1,19 @@
 {{ define "main" }}
-{{ partial "page-hero.html" (dict "eyebrow" .Params.eyebrow "title" .Title "lead" .Params.lead) }}
+{{ partial "page-hero.html" (dict "title" .Title "lead" .Params.lead) }}
+{{- $showSample := site.Params.showSampleData | default false -}}
 {{- $partners := hugo.Data.partners -}}
+{{- if not $showSample -}}{{- $partners = where $partners "sample" "!=" true -}}{{- end -}}
 <section class="g-bg-white g-section">
   <div class="g-container">
     {{ with .Content }}<div class="g-prose" style="margin-bottom:var(--space-5);max-width:52rem">{{ . }}</div>{{ end }}
     {{ with $partners }}
     <div class="e-partners">
       {{ range . }}
+      {{- $logo := .logo | default "" -}}
       <article class="e-partner">
-        <img src="{{ partial "rel-src.html" (.logo | default "/images/placeholders/partner-logo.svg") }}" alt="{{ .alt | default (printf "%s logo placeholder" .name) }}" loading="lazy">
+        {{- if and $logo (not (in $logo "/placeholders/")) }}
+        <img src="{{ partial "rel-src.html" $logo }}" alt="{{ .alt | default (printf "%s logo" .name) }}" loading="lazy">
+        {{- end }}
         <h2 style="margin:0;font-size:var(--text-base);color:var(--text-strong);line-height:var(--leading-snug)">{{ .name }}</h2>
         {{ with .category }}<span class="g-badge g-badge--soft">{{ . }}</span>{{ end }}
         {{ with .role }}<p style="margin:0;font-size:var(--text-sm);color:var(--text-muted)">{{ . }}</p>{{ end }}

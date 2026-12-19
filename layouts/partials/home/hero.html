@@ -5,11 +5,6 @@
       {{ with .eyebrow }}<span class="g-eyebrow">{{ . }}</span>{{ end }}
       <h1>{{ .title | default site.Title | safeHTML }}</h1>
       {{ with .lead }}<p class="g-hero__lead">{{ . }}</p>{{ end }}
-      {{ with .tags }}
-        <div class="e-hero-tags">
-          {{ range . }}<span class="e-hero-tag"><i class="fa-solid fa-circle-check" aria-hidden="true"></i>{{ . }}</span>{{ end }}
-        </div>
-      {{ end }}
       {{ with .ctas }}
         <div class="g-row">
           {{ range . }}

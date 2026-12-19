@@ -6,6 +6,7 @@
   url: "https://fkab.usim.edu.my"
 
 - name: "NusaVolt Engineering Sdn. Bhd."
+  sample: true
   logo: "/images/placeholders/partner-logo.svg"
   alt: "NusaVolt Engineering logo placeholder"
   category: "Industry"
@@ -13,6 +14,7 @@
   url: ""
 
 - name: "Rahmah Community Trust"
+  sample: true
   logo: "/images/placeholders/partner-logo.svg"
   alt: "Rahmah Community Trust logo placeholder"
   category: "Community"

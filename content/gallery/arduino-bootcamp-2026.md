@@ -1,4 +1,6 @@
 +++
+draft = true
+sample = true
 title = "Arduino Bootcamp 2026"
 description = "First-year students building and testing their first microcontroller projects during the ELESCO Arduino Bootcamp."
 date = 2026-10-10

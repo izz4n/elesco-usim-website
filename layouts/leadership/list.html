@@ -1,8 +1,13 @@
 {{ define "main" }}
-{{ partial "page-hero.html" (dict "eyebrow" .Params.eyebrow "title" .Title "lead" .Params.lead) }}
-{{- $list := slice -}}
-{{- range $k, $v := hugo.Data.leadership }}{{ $list = $list | append (merge $v (dict "key" $k)) }}{{ end -}}
-{{- $sessions := sort $list "sort_order" "desc" -}}
+{{ partial "page-hero.html" (dict "title" .Title "lead" .Params.lead) }}
+{{- $showSample := site.Params.showSampleData | default false -}}
+{{- $sessions := slice -}}
+{{- range $k, $v := hugo.Data.leadership -}}
+  {{- if or $showSample (not $v.sample) -}}
+    {{- $sessions = $sessions | append (merge $v (dict "key" $k)) -}}
+  {{- end -}}
+{{- end -}}
+{{- $sessions = sort $sessions "sort_order" "desc" -}}
 <section class="g-bg-white g-section">
   <div class="g-container">
     {{ with .Content }}<div class="g-prose" style="margin-bottom:var(--space-4)">{{ . }}</div>{{ end }}
@@ -10,7 +15,6 @@
     <div class="e-board" data-board>
       <div class="e-board__bar">
         <div class="e-section-head">
-          <span class="g-eyebrow">Council sessions</span>
           <h2 style="margin:0">Leadership by academic session</h2>
         </div>
         {{ if gt (len $sessions) 1 }}
@@ -25,7 +29,7 @@
       <div class="e-board__panel" id="session-{{ $i }}" data-session-panel {{ if ne $i 0 }}hidden{{ end }}>
         {{ with $s.mt }}
         <section class="e-board__group" aria-label="Majlis Tertinggi {{ $s.session }}">
-          <h2 class="e-board__subhead">Majlis Tertinggi (MT) — Session {{ $s.session }}</h2>
+          <h2 class="e-board__subhead">Majlis Tertinggi (MT) - Session {{ $s.session }}</h2>
           <div class="e-grid-3">
             {{ range . }}{{ partial "member-card.html" (dict "member" . "level" "h3") }}{{ end }}
           </div>
@@ -38,6 +42,9 @@
             {{ range . }}{{ partial "member-card.html" (dict "member" . "level" "h3") }}{{ end }}
           </div>
         </section>
+        {{ end }}
+        {{ if and (not $s.mt) (not $s.exco) }}
+        <p class="e-empty">The {{ $s.session }} council roster will be published after handover.</p>
         {{ end }}
       </div>
       {{ end }}
@@ -57,7 +64,7 @@
     </script>
     {{ end }}
     {{ else }}
-    <p class="e-empty">No leadership sessions have been added yet.</p>
+    <p class="e-empty">Leadership for the current session will be published after handover.</p>
     {{ end }}
   </div>
 </section>

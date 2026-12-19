@@ -41,7 +41,6 @@
   <div class="g-container">
     <div class="e-head-row">
       <div class="e-section-head">
-        <span class="g-eyebrow">Gallery</span>
         <h2>Programme &amp; activity highlights</h2>
         <p class="g-lead">Snapshots from EPEXS, workshops, outreach missions and everyday life at FKAB.</p>
       </div>
@@ -49,11 +48,13 @@
     </div>
 
     {{ partial "carousel.html" (dict "photos" $highlightPhotos "title" "Programme & activity highlights") }}
+    {{ partial "carousel-assets.html" . }}
 
     <div class="e-grid-3" style="margin-top:var(--space-4)">
       {{ range first 3 $featuredAlbums }}
       {{- $album := . -}}
       <article class="g-card">
+        <span class="e-card-hint" aria-hidden="true">View album <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
         {{ with .Params.photos }}
           {{- $cover := index . 0 -}}
           <a class="e-card-media" href="{{ $album.RelPermalink }}" tabindex="-1" aria-hidden="true">
@@ -66,8 +67,9 @@
             {{ with .Params.photos }}<span class="e-meta" style="font-size:var(--text-xs)"><span><i class="fa-regular fa-images" aria-hidden="true"></i>{{ len . }} photos</span></span>{{ end }}
           </div>
           <h3 class="g-card__title"><a href="{{ .RelPermalink }}">{{ .Title }}</a></h3>
+          {{ with .Params.archiveUrl }}<a class="e-card-extra" href="{{ partial "rel-href.html" . }}">Event archive <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>{{ end }}
           {{ if not .Date.IsZero }}
-            <div class="e-meta"><span><i class="fa-regular fa-calendar" aria-hidden="true"></i>{{ .Date.Format "2 Jan 2006" }}</span></div>
+            <div class="e-meta">{{ partial "date-link.html" (dict "date" .Date "class" "e-meta__item e-date-link") }}</div>
           {{ end }}
         </div>
       </article>

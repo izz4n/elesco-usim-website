@@ -1,15 +1,17 @@
 {{ define "main" }}
-{{ partial "page-hero.html" (dict "backHref" "/announcements/" "backLabel" "All announcements" "eyebrow" (.Params.category | default "Announcement") "title" .Title "lead" (.Description | default (.Summary | plainify | truncate 180))) }}
+{{ partial "page-hero.html" (dict "backHref" "/announcements/" "backLabel" "All announcements" "title" .Title "lead" (.Description | default (.Summary | plainify | truncate 180))) }}
+{{- $banner := .Params.banner | default "" -}}
+{{- $hasBanner := and $banner (not (in $banner "/placeholders/")) -}}
 <section class="g-bg-white g-section">
   <div class="g-container">
-    {{ with .Params.banner }}
+    {{ if $hasBanner }}
       <div class="e-detail__media" style="margin-bottom:var(--space-5);max-width:56rem">
-        <img src="{{ partial "rel-src.html" . }}" alt="{{ $.Params.bannerAlt | default $.Title }}">
+        <img src="{{ partial "rel-src.html" $banner }}" alt="{{ $.Params.bannerAlt | default $.Title }}">
       </div>
     {{ end }}
     <div class="g-article">
       <div class="e-badge-row" style="margin-bottom:1rem">
-        {{ if not .Date.IsZero }}<span class="g-badge g-badge--soft"><i class="fa-regular fa-calendar" aria-hidden="true"></i> {{ .Date.Format "2 January 2006" }}</span>{{ end }}
+        {{ if not .Date.IsZero }}{{ partial "date-link.html" (dict "date" .Date "format" "2 January 2006" "class" "g-badge g-badge--soft e-date-link") }}{{ end }}
         {{ if .Params.pinned }}<span class="e-status e-status--pinned"><i class="fa-solid fa-thumbtack" aria-hidden="true"></i> Pinned</span>{{ end }}
       </div>
       <div class="g-prose">{{ .Content }}</div>

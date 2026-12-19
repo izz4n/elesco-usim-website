@@ -1,4 +1,6 @@
 +++
+draft = true
+sample = true
 title = "ELESCO 2026/2027 Council Officially Convenes"
 date = 2026-12-01T09:00:00+08:00
 description = "The 2026/2027 session of ELESCO FKAB USIM has begun, with the Majlis Tertinggi and Executive Committee taking office for the new academic year."

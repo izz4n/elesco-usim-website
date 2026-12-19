@@ -1,10 +1,14 @@
 {{- /* Council member card. Call with a dict:
-       {{ partial "member-card.html" (dict "member" . "level" "h3") }} */ -}}
+       {{ partial "member-card.html" (dict "member" . "level" "h3") }}
+       Members without a real photo render as text-only cards. */ -}}
 {{- $m := .member -}}
 {{- $level := .level | default "h3" -}}
-{{- $photo := $m.photo | default "/images/placeholders/member-avatar.svg" -}}
-<article class="e-member">
-  <img src="{{ partial "rel-src.html" $photo }}" alt="{{ $m.alt | default (printf "Portrait placeholder for %s" ($m.name | default "council member")) }}" loading="lazy" width="68" height="68">
+{{- $photo := $m.photo | default "" -}}
+{{- $hasPhoto := and $photo (not (in $photo "/placeholders/")) -}}
+<article class="e-member{{ if not $hasPhoto }} e-member--text{{ end }}">
+  {{- if $hasPhoto }}
+  <img src="{{ partial "rel-src.html" $photo }}" alt="{{ $m.alt | default (printf "Portrait of %s" ($m.name | default "council member")) }}" loading="lazy" width="68" height="68">
+  {{- end }}
   <div class="e-member__body">
     {{ with $m.position }}<span class="e-member__position">{{ . }}</span>{{ end }}
     {{ if eq $level "h4" }}<h4 class="e-member__name">{{ $m.name }}</h4>{{ else }}<h3 class="e-member__name">{{ $m.name }}</h3>{{ end }}

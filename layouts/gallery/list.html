@@ -9,6 +9,7 @@
       {{ range $albums }}
       {{- $album := . -}}
       <article class="g-card">
+        <span class="e-card-hint" aria-hidden="true">View album <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
         {{ with .Params.photos }}
           {{- $cover := index . 0 -}}
           <a class="e-card-media" href="{{ $album.RelPermalink }}" tabindex="-1" aria-hidden="true">
@@ -23,7 +24,7 @@
           <h2 class="g-card__title" style="font-size:var(--text-lg)"><a href="{{ .RelPermalink }}">{{ .Title }}</a></h2>
           {{ with .Description }}<p class="g-card__text">{{ . }}</p>{{ end }}
           {{ if not .Date.IsZero }}
-            <div class="e-meta"><span><i class="fa-regular fa-calendar" aria-hidden="true"></i>{{ .Date.Format "2 Jan 2006" }}</span></div>
+            <div class="e-meta">{{ partial "date-link.html" (dict "date" .Date "class" "e-meta__item e-date-link") }}</div>
           {{ end }}
         </div>
       </article>

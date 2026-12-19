@@ -1,10 +1,20 @@
-{{- /* Program card. Pass a program page as context. */ -}}
-{{- $poster := .Params.poster | default "/images/placeholders/program-poster.svg" -}}
+{{- /* Programme card. Pass a programme page as context. */ -}}
+{{- $poster := .Params.poster | default "" -}}
+{{- $hasPoster := and $poster (not (in $poster "/placeholders/")) -}}
 {{- $status := .Params.status | default "Upcoming" -}}
+{{- $category := .Params.category | default "Programme" -}}
 <article class="g-card e-program-card">
+  <span class="e-card-hint" aria-hidden="true">View programme <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
+  {{- if $hasPoster }}
   <a class="e-card-media" href="{{ .RelPermalink }}" tabindex="-1" aria-hidden="true">
-    <img src="{{ partial "rel-src.html" $poster }}" alt="{{ .Params.posterAlt | default (printf "%s poster placeholder" .Title) }}" loading="lazy">
+    <img src="{{ partial "rel-src.html" $poster }}" alt="{{ .Params.posterAlt | default (printf "%s poster" .Title) }}" loading="lazy">
   </a>
+  {{- else }}
+  <div class="e-card-media e-card-media--type" aria-hidden="true">
+    <span class="e-card-media__kicker">ELESCO · Programme</span>
+    <span class="e-card-media__title">{{ $category }}</span>
+  </div>
+  {{- end }}
   <div class="g-card__body">
     <div class="e-badge-row">
       {{ partial "status-pill.html" $status }}
@@ -13,15 +23,16 @@
     </div>
     <h3 class="g-card__title"><a href="{{ .RelPermalink }}">{{ .Title }}</a></h3>
     <div class="e-meta">
-      {{ if not .Date.IsZero }}<span><i class="fa-regular fa-calendar" aria-hidden="true"></i>{{ .Date.Format "2 Jan 2006" }}</span>{{ end }}
-      {{ with .Params.venue }}<span><i class="fa-solid fa-location-dot" aria-hidden="true"></i>{{ . }}</span>{{ end }}
+      {{ if not .Date.IsZero }}{{ partial "date-link.html" (dict "date" .Date "class" "e-meta__item e-date-link") }}{{ end }}
+      {{ with .Params.venue }}<span class="e-meta__item"><i class="fa-solid fa-location-dot" aria-hidden="true"></i>{{ . }}</span>{{ end }}
     </div>
     <p class="g-card__text">{{ .Description | default (.Summary | plainify | truncate 140) }}</p>
     <div class="g-card__footer">
-      <a class="g-btn g-btn--ghost g-btn--sm" href="{{ .RelPermalink }}">Details <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
-      {{ if and (eq $status "Open") .Params.registrationUrl }}
+      {{- if and (eq $status "Open") .Params.registrationUrl }}
         <a class="g-btn g-btn--primary g-btn--sm" href="{{ partial "rel-href.html" .Params.registrationUrl }}"{{ if hasPrefix .Params.registrationUrl "http" }} target="_blank" rel="noopener"{{ end }}>{{ .Params.registrationLabel | default "Register" }} <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
-      {{ end }}
+      {{- else }}
+        <a class="g-btn g-btn--outline g-btn--sm" href="{{ .RelPermalink }}">View programme <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+      {{- end }}
     </div>
   </div>
 </article>

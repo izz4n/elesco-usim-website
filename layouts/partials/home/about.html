@@ -3,7 +3,6 @@
   <div class="g-container">
     <div class="e-about-grid">
       <div class="e-section-head">
-        <span class="g-eyebrow">{{ .eyebrow | default "About ELESCO" }}</span>
         <h2>{{ .title }}</h2>
         <div class="e-about-body">
           {{ range .body }}<p>{{ . | safeHTML }}</p>{{ end }}
@@ -12,11 +11,10 @@
           <a class="g-btn g-btn--outline" href="{{ partial "rel-href.html" (.ctaUrl | default "/about/") }}">{{ .ctaLabel | default "More about ELESCO" }} <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
         </div>
       </div>
-      <div class="e-grid-2">
+      <div class="e-pillars">
         {{ range $.Params.pillars }}
         <article class="e-pillar">
-          <span class="g-medallion"><i class="{{ .icon }}" aria-hidden="true"></i></span>
-          <h3>{{ .title }}</h3>
+          <h3>{{ with .icon }}<i class="{{ . }}" aria-hidden="true"></i>{{ end }}{{ .title }}</h3>
           <p>{{ .body }}</p>
         </article>
         {{ end }}

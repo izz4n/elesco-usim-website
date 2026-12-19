@@ -22,13 +22,19 @@
   {{ range .Params.tags }}<meta property="article:tag" content="{{ . }}">{{ end }}
 {{- end }}
 {{- $img := .Params.image | default .Params.banner | default .Params.poster | default site.Params.ogImage -}}
-{{- if and $img (hasSuffix (lower $img) ".svg") -}}
+{{- $customImg := true -}}
+{{- if or (not $img) (in $img "/placeholders/") (hasSuffix (lower $img) ".svg") -}}
   {{- $img = site.Params.ogImage -}}
+  {{- $customImg = false -}}
 {{- end -}}
 {{- $imgAbs := partial "abs-url.html" $img -}}
 {{ with $img }}
 <meta property="og:image" content="{{ $imgAbs }}">
+{{- if $customImg }}
 <meta property="og:image:alt" content="{{ $.Params.imageAlt | default $.Params.bannerAlt | default $.Params.posterAlt | default (cond $.IsHome site.Title $.Title) }}">
+{{- else }}
+<meta property="og:image:alt" content="{{ cond $.IsHome site.Title $.Title }}">
+{{- end }}
 {{- if eq $img site.Params.ogImage }}
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">

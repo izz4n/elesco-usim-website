@@ -6,9 +6,10 @@ theme = "popular"
 # taxonomy pages into the build and sitemap.
 disableKinds = ["taxonomy", "term"]
 
-# Upcoming programs, events and future-dated pages must always render.
+# Upcoming programmes, events and future-dated pages must always render.
 buildFuture = true
-# Drafts stay visible in local preview only.
+# Drafts (including sample content) stay visible in local preview only
+# with `hugo server -D` / `hugo --buildDrafts`.
 buildDrafts = false
 
 # Keep list pages compact.
@@ -25,7 +26,7 @@ buildDrafts = false
 #   defaultTheme = "light" | "dark"
 # ---------------------------------------------------------------------------
 [params.appearance]
-  palette = "gold"
+  palette = "blueprint"
   defaultTheme = "light"
 
 [[menu.main]]
@@ -33,7 +34,7 @@ buildDrafts = false
   url = "/about/"
   weight = 10
 [[menu.main]]
-  name = "Programs"
+  name = "Programmes"
   url = "/programs/"
   weight = 20
 [[menu.main]]
@@ -70,12 +71,19 @@ buildDrafts = false
 
 [params]
   tagline = "Electrical & Electronic Student Council"
-  description = "Official Electrical & Electronic Student Council of FKAB, Universiti Sains Islam Malaysia — representing students, developing engineers and connecting faculty, industry and community."
+  description = "ELESCO FKAB USIM is the official Electrical & Electronic Student Council of the Faculty of Engineering & Built Environment, Universiti Sains Islam Malaysia — representing students, developing engineers, and connecting faculty and industry."
   brandName = "ELESCO"
   brandSub = "FKAB USIM"
   logo = "fkab-favicon/favicon.svg"
   favicon = "fkab-favicon/favicon.svg"
   ogImage = "images/og-card.png"
+  # Optional official council email. Leave empty to hide mailto links
+  # and fall back to Instagram / FKAB USIM contact links.
+  contactEmail = ""
+  # Sample/demo data in data/leadership and data/partners is hidden from
+  # public builds while false. Draft content files are controlled by
+  # buildDrafts (`hugo server -D` previews them locally).
+  showSampleData = false
   landAcknowledgement = "Faculty of Engineering & Built Environment, Universiti Sains Islam Malaysia"
   carouselInterval = 2000   # Set to 0 to turn off autoplay site-wide
 
@@ -100,8 +108,11 @@ buildDrafts = false
     [[params.footer.columns]]
       title = "Explore"
       [[params.footer.columns.links]]
-        label = "Programs & Activities"
+        label = "Programmes & Activities"
         url = "/programs/"
+      [[params.footer.columns.links]]
+        label = "Calendar"
+        url = "/calendar/"
       [[params.footer.columns.links]]
         label = "Announcements"
         url = "/announcements/"

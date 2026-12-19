@@ -9,7 +9,7 @@
   <div class="g-container">
     {{ with .Content }}<div class="g-prose" style="margin-bottom:var(--space-5);max-width:52rem">{{ . }}</div>{{ end }}
     {{ if .Pages }}
-      <div class="e-filters" role="group" aria-label="Filter programs by status">
+      <div class="e-filters" role="group" aria-label="Filter programmes by status">
         <button type="button" class="g-filter is-active" data-program-filter="all" aria-pressed="true">All</button>
         <button type="button" class="g-filter" data-program-filter="open" aria-pressed="false">Open</button>
         <button type="button" class="g-filter" data-program-filter="upcoming" aria-pressed="false">Upcoming</button>
@@ -19,9 +19,9 @@
         {{ range $pinned }}<div class="e-program-item" data-status="{{ lower .Params.status }}">{{ partial "program-card.html" . }}</div>{{ end }}
         {{ range $others }}<div class="e-program-item" data-status="{{ lower .Params.status }}">{{ partial "program-card.html" . }}</div>{{ end }}
       </div>
-      <p class="e-empty" data-program-empty hidden>No programs match this filter right now.</p>
+      <p class="e-empty" data-program-empty hidden>No programmes match this filter right now.</p>
     {{ else }}
-      <p class="e-empty">No programs have been published yet.</p>
+      <p class="e-empty">No programmes have been published yet.</p>
     {{ end }}
   </div>
 </section>

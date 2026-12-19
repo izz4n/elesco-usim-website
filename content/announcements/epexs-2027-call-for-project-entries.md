@@ -1,4 +1,6 @@
 +++
+draft = true
+sample = true
 title = "Call for Entries: EPEXS 2027 Final Year Project Showcase"
 date = 2026-12-08T10:00:00+08:00
 description = "Final-year and capstone project teams are invited to register their projects for EPEXS 2027, Engineering Project Exhibition & Symposium."

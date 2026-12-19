@@ -1,22 +1,28 @@
 {{- /* Announcement card. Pass an announcement page as context. */ -}}
-{{- $banner := .Params.banner | default "/images/placeholders/announcement-banner.svg" -}}
+{{- $banner := .Params.banner | default "" -}}
+{{- $hasBanner := and $banner (not (in $banner "/placeholders/")) -}}
 <article class="g-card e-announce-card">
+  <span class="e-card-hint" aria-hidden="true">Read announcement <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
+  {{- if $hasBanner }}
   <a class="e-card-media" href="{{ .RelPermalink }}" tabindex="-1" aria-hidden="true">
-    <img src="{{ partial "rel-src.html" $banner }}" alt="{{ .Params.bannerAlt | default (printf "%s banner placeholder" .Title) }}" loading="lazy">
+    <img src="{{ partial "rel-src.html" $banner }}" alt="{{ .Params.bannerAlt | default (printf "%s banner" .Title) }}" loading="lazy">
   </a>
+  {{- else }}
+  <div class="e-card-media e-card-media--type e-card-media--announce" aria-hidden="true">
+    <span class="e-card-media__kicker">ELESCO · Announcement</span>
+    <span class="e-card-media__title">{{ .Params.category | default "Notice" }}</span>
+  </div>
+  {{- end }}
   <div class="g-card__body">
     <div class="e-badge-row">
       {{ with .Params.category }}<span class="g-badge g-badge--soft">{{ . }}</span>{{ end }}
       {{ if .Params.pinned }}<span class="e-status e-status--pinned"><i class="fa-solid fa-thumbtack" aria-hidden="true"></i> Pinned</span>{{ end }}
-      {{ if not .Date.IsZero }}<span class="e-meta" style="font-size:var(--text-xs)"><span><i class="fa-regular fa-calendar" aria-hidden="true"></i>{{ .Date.Format "2 Jan 2006" }}</span></span>{{ end }}
+      {{ if not .Date.IsZero }}{{ partial "date-link.html" (dict "date" .Date "class" "g-badge g-badge--soft e-date-link") }}{{ end }}
     </div>
     <h3 class="g-card__title"><a href="{{ .RelPermalink }}">{{ .Title }}</a></h3>
     <p class="g-card__text">{{ .Description | default (.Summary | plainify | truncate 150) }}</p>
     <div class="g-card__footer">
-      <a class="g-btn g-btn--ghost g-btn--sm" href="{{ .RelPermalink }}">Read more <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
-      {{ with .Params.actionUrl }}
-        <a class="g-btn g-btn--outline g-btn--sm" href="{{ partial "rel-href.html" . }}"{{ if hasPrefix . "http" }} target="_blank" rel="noopener"{{ end }}>{{ $.Params.actionLabel | default "Open link" }}</a>
-      {{ end }}
+      <a class="g-btn g-btn--outline g-btn--sm" href="{{ .RelPermalink }}">Read announcement <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
     </div>
   </div>
 </article>

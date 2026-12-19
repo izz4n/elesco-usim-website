@@ -1,12 +1,21 @@
 {{- $defaultPoster := printf "/images/placeholders/%s-poster.svg" .Section -}}
+{{- $poster := .Params.poster | default $defaultPoster -}}
+{{- $hasPoster := and $poster (not (in $poster "/placeholders/")) -}}
 {{- $archiveTitle := .Params.archiveTitle | default "Archive" -}}
 {{- $archive := .RegularPages.ByDate.Reverse -}}
 <section class="g-bg-white g-section">
   <div class="g-container">
     <div class="e-detail">
+      {{- if $hasPoster }}
       <div class="e-detail__media">
-        <img src="{{ partial "rel-src.html" (.Params.poster | default $defaultPoster) }}" alt="{{ .Params.posterAlt | default (printf "%s %s poster placeholder" (.Params.short | default .Title) (.Params.edition | default "")) }}">
+        <img src="{{ partial "rel-src.html" $poster }}" alt="{{ .Params.posterAlt | default (printf "%s %s poster" (.Params.short | default .Title) (.Params.edition | default "")) }}">
       </div>
+      {{- else }}
+      <div class="e-detail__media e-type-panel" aria-hidden="true">
+        <span class="e-type-panel__kicker">{{ .Params.short | default .Title }}{{ with .Params.edition }} {{ . }}{{ end }}</span>
+        <span class="e-type-panel__title">{{ .Params.theme | default .Title }}</span>
+      </div>
+      {{- end }}
       <aside class="e-panel">
         <div class="e-badge-row">
           {{ with .Params.status }}{{ partial "status-pill.html" . }}{{ end }}
@@ -32,25 +41,35 @@
     {{ with $archive }}
     <div class="e-head-row" style="margin-top:var(--space-6)">
       <div class="e-section-head">
-        <span class="g-eyebrow">Archive</span>
         <h2>{{ $archiveTitle }}</h2>
       </div>
     </div>
     <div class="e-grid-3" style="margin-top:var(--space-4)">
       {{ range . }}
+      {{- $itemPoster := .Params.poster | default $defaultPoster -}}
+      {{- $hasItemPoster := and $itemPoster (not (in $itemPoster "/placeholders/")) -}}
       <article class="g-card">
+        <span class="e-card-hint" aria-hidden="true">View archive <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
+        {{- if $hasItemPoster }}
         <a class="e-card-media" href="{{ .RelPermalink }}" tabindex="-1" aria-hidden="true">
-          <img src="{{ partial "rel-src.html" (.Params.poster | default $defaultPoster) }}" alt="{{ .Params.posterAlt | default (printf "%s poster placeholder" .Title) }}" loading="lazy">
+          <img src="{{ partial "rel-src.html" $itemPoster }}" alt="{{ .Params.posterAlt | default (printf "%s poster" .Title) }}" loading="lazy">
         </a>
+        {{- else }}
+        <a class="e-card-media e-card-media--type" href="{{ .RelPermalink }}" tabindex="-1" aria-hidden="true">
+          <span class="e-card-media__kicker">ELESCO · Archive</span>
+          <span class="e-card-media__title">{{ .Title }}</span>
+        </a>
+        {{- end }}
         <div class="g-card__body">
           <div class="e-badge-row">
             {{ with .Params.status }}{{ partial "status-pill.html" . }}{{ end }}
             {{ with .Params.edition }}<span class="g-badge g-badge--soft">Edition {{ . }}</span>{{ end }}
           </div>
           <h3 class="g-card__title"><a href="{{ .RelPermalink }}">{{ .Title }}</a></h3>
+          {{ if not .Date.IsZero }}<div class="e-meta">{{ partial "date-link.html" (dict "date" .Date "class" "e-meta__item e-date-link") }}</div>{{ end }}
           {{ with .Params.blurb }}<p class="g-card__text">{{ . }}</p>{{ end }}
           <div class="g-card__footer">
-            <a class="g-btn g-btn--ghost g-btn--sm" href="{{ .RelPermalink }}">View archive <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+            <a class="g-btn g-btn--outline g-btn--sm" href="{{ .RelPermalink }}">View archive <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
           </div>
         </div>
       </article>

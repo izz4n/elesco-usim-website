@@ -1,5 +1,7 @@
 {{- /* Sticky site header: brand + primary menu + CTA button + theme toggle.
-       Based on the Popular theme header, with the light/dark toggle added. */ -}}
+       Based on the Popular theme header, with the light/dark toggle added.
+       Icon-only controls carry data-tooltip labels (shown by assets/js/elesc.js)
+       in addition to aria-label for assistive technology. */ -}}
 <header class="g-header">
   <nav class="g-container g-nav" aria-label="{{ i18n "primaryNav" }}">
     <a class="g-brand" href="{{ site.Home.RelPermalink }}">
@@ -10,11 +12,11 @@
       </span>
     </a>
 
-    <button class="g-nav__toggle" aria-label="{{ i18n "toggleMenu" }}" aria-expanded="false">
+    <button class="g-nav__toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="primary-menu" data-tooltip="Open menu">
       <i class="fa-solid fa-bars" aria-hidden="true"></i>
     </button>
 
-    <ul class="g-navlinks">
+    <ul class="g-navlinks" id="primary-menu">
       {{ range site.Menus.main }}
         {{ $active := or ($.IsMenuCurrent "main" .) ($.HasMenuCurrent "main" .) }}
         {{ if .Children }}
@@ -38,7 +40,12 @@
       </a>
     {{ end }}
 
-    <button type="button" class="g-theme-toggle" data-theme-toggle aria-label="Switch colour theme" title="Switch light / dark theme">
+    {{- $calendarActive := eq .Section "calendar" }}
+    <a class="g-calendar-link{{ if $calendarActive }} is-active{{ end }}" href="{{ partial "rel-href.html" "/calendar/" }}" aria-label="Calendar{{ if $calendarActive }} (current page){{ end }}"{{ if $calendarActive }} aria-current="page"{{ end }} data-tooltip="Calendar">
+      <i class="fa-regular fa-calendar" aria-hidden="true"></i>
+    </a>
+
+    <button type="button" class="g-theme-toggle" data-theme-toggle aria-label="Switch colour theme" data-tooltip="Switch to dark theme">
       <i class="fa-solid fa-moon icon-moon" aria-hidden="true"></i>
       <i class="fa-solid fa-sun icon-sun" aria-hidden="true"></i>
     </button>
@@ -47,19 +54,57 @@
 <script>
   (function () {
     var btn = document.querySelector("[data-theme-toggle]");
-    if (!btn) return;
-    function sync() {
-      var dark = document.documentElement.getAttribute("data-theme") === "dark";
-      btn.setAttribute("aria-pressed", dark ? "true" : "false");
-      btn.setAttribute("aria-label", dark ? "Switch to light theme" : "Switch to dark theme");
-    }
-    btn.addEventListener("click", function () {
-      var root = document.documentElement;
-      var next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
-      root.setAttribute("data-theme", next);
-      try { window.localStorage.setItem("elescotheme", next); } catch (e) {}
+    if (btn) {
+      function sync() {
+        var dark = document.documentElement.getAttribute("data-theme") === "dark";
+        var label = dark ? "Switch to light theme" : "Switch to dark theme";
+        btn.setAttribute("aria-pressed", dark ? "true" : "false");
+        btn.setAttribute("aria-label", label);
+        btn.setAttribute("data-tooltip", label);
+      }
+      btn.addEventListener("click", function () {
+        var root = document.documentElement;
+        var next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+        root.setAttribute("data-theme", next);
+        try { window.localStorage.setItem("elescotheme", next); } catch (e) {}
+        sync();
+      });
       sync();
-    });
-    sync();
+    }
+
+    var navToggle = document.querySelector(".g-nav__toggle");
+    var navLinks = document.querySelector(".g-navlinks");
+    if (navToggle && navLinks) {
+      var navIcon = navToggle.querySelector("i");
+      function syncNav() {
+        var open = navLinks.classList.contains("is-open");
+        var label = open ? "Close menu" : "Open menu";
+        navToggle.setAttribute("aria-expanded", open ? "true" : "false");
+        navToggle.setAttribute("aria-label", label);
+        navToggle.setAttribute("data-tooltip", label);
+        if (navIcon) navIcon.className = open ? "fa-solid fa-xmark" : "fa-solid fa-bars";
+      }
+      function closeNav() {
+        navLinks.classList.remove("is-open");
+        syncNav();
+      }
+      navToggle.addEventListener("click", function () {
+        window.setTimeout(syncNav, 0);
+      });
+      navLinks.addEventListener("click", function (event) {
+        if (event.target.closest && event.target.closest("a")) closeNav();
+      });
+      document.addEventListener("click", function (event) {
+        if (!navLinks.classList.contains("is-open")) return;
+        if (navLinks.contains(event.target) || navToggle.contains(event.target)) return;
+        closeNav();
+      });
+      document.addEventListener("keydown", function (event) {
+        if (event.key !== "Escape" || !navLinks.classList.contains("is-open")) return;
+        closeNav();
+        navToggle.focus();
+      });
+      syncNav();
+    }
   })();
 </script>

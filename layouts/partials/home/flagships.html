@@ -4,15 +4,15 @@
 <section class="g-bg-wash-soft g-section">
   <div class="g-container">
     <div class="e-section-head e-section-head--center">
-      <span class="g-eyebrow">Flagship Programmes</span>
-      <h2>Two signature platforms, one engineering community</h2>
-      <p class="g-lead">EPEXS turns final-year engineering projects into a public exhibition, while GISO takes our skills and values into communities that need them.</p>
+      <h2>Flagships: EPEXS &amp; GISO</h2>
+      <p class="g-lead">EPEXS showcases final-year engineering projects. GISO takes engineering skills and values into communities.</p>
     </div>
     <div class="e-grid-2" style="margin-top:var(--space-5)">
       {{ range slice $epexs $giso }}{{ with . }}{{ $p := . }}
+      {{- $archive := "" -}}
+      {{- with $p.RegularPages -}}{{- $archive = index (sort . "Date" "desc") 0 -}}{{- end -}}
       <article class="e-flagship e-flagship--{{ $p.Section }}">
-        <span class="e-flagship__eyebrow"><i class="fa-solid fa-star" aria-hidden="true"></i> Flagship{{ with $p.Params.edition }} · {{ . }}{{ end }}</span>
-        <h3>{{ $p.Params.short | default $p.Title }}{{ with $p.Params.fullName }} <span style="display:block;font-size:0.62em;font-weight:500;margin-top:0.25rem">{{ . }}</span>{{ end }}</h3>
+        <h3>{{ $p.Params.short | default $p.Title }}{{ with $p.Params.edition }} {{ . }}{{ end }}{{ with $p.Params.fullName }} <span style="display:block;font-size:0.62em;font-weight:500;margin-top:0.25rem">{{ . }}</span>{{ end }}</h3>
         {{ with $p.Params.theme }}<p style="font-weight:600;color:#FFFFFF">{{ . }}</p>{{ end }}
         {{ with $p.Params.blurb }}<p>{{ . }}</p>{{ end }}
         {{ with $p.Params.chips }}<div class="e-flagship__chips">{{ range . }}<span>{{ . }}</span>{{ end }}</div>{{ end }}
@@ -23,6 +23,7 @@
         </div>
         <div class="e-flagship__actions">
           <a class="g-btn g-btn--primary g-btn--sm" href="{{ $p.RelPermalink }}">Explore {{ $p.Params.short | default $p.Title }} <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+          {{ with $archive }}<a class="g-btn g-btn--outline g-btn--sm" href="{{ .RelPermalink }}">{{ .Title }} archive</a>{{ end }}
           {{ with $p.Params.registrationUrl }}<a class="g-btn g-btn--outline g-btn--sm" href="{{ partial "rel-href.html" . }}"{{ if hasPrefix . "http" }} target="_blank" rel="noopener"{{ end }}>{{ $p.Params.registrationLabel | default "Get involved" }}</a>{{ end }}
         </div>
       </article>

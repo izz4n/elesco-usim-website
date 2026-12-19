@@ -1,27 +1,36 @@
 {{ define "main" }}
-{{ partial "page-hero.html" (dict "backHref" "/programs/" "backLabel" "All programs" "eyebrow" (.Params.category | default "Program") "title" .Title "lead" (.Description | default (.Summary | plainify | truncate 180))) }}
+{{ partial "page-hero.html" (dict "backHref" "/programs/" "backLabel" "All programmes" "title" .Title "lead" (.Description | default (.Summary | plainify | truncate 180))) }}
+{{- $poster := .Params.poster | default "" -}}
+{{- $hasPoster := and $poster (not (in $poster "/placeholders/")) -}}
 <section class="g-bg-white g-section">
   <div class="g-container">
     <div class="e-detail">
+      {{- if $hasPoster }}
       <div class="e-detail__media">
-        <img src="{{ partial "rel-src.html" (.Params.poster | default "/images/placeholders/program-poster.svg") }}" alt="{{ .Params.posterAlt | default (printf "%s poster placeholder" .Title) }}">
+        <img src="{{ partial "rel-src.html" $poster }}" alt="{{ .Params.posterAlt | default (printf "%s poster" .Title) }}">
       </div>
+      {{- else }}
+      <div class="e-detail__media e-type-panel" aria-hidden="true">
+        <span class="e-type-panel__kicker">ELESCO · {{ .Params.category | default "Programme" }}</span>
+        <span class="e-type-panel__title">{{ .Title }}</span>
+      </div>
+      {{- end }}
       <aside class="e-panel">
         <h2>Programme details</h2>
         {{ with .Params.status }}<div class="e-badge-row">{{ partial "status-pill.html" . }}</div>{{ end }}
         <ul class="e-panel__list">
-          {{ if not .Date.IsZero }}<li><i class="fa-regular fa-calendar" aria-hidden="true"></i><span><strong>Date:</strong> {{ .Date.Format "Monday, 2 January 2006" }}</span></li>{{ end }}
+          {{ if not .Date.IsZero }}<li><i class="fa-regular fa-calendar" aria-hidden="true"></i><span><strong>Date:</strong> {{ partial "date-link.html" (dict "date" .Date "format" "Monday, 2 January 2006" "class" "e-date-link e-date-link--inline" "icon" false) }}</span></li>{{ end }}
           {{ with .Params.venue }}<li><i class="fa-solid fa-location-dot" aria-hidden="true"></i><span><strong>Venue:</strong> {{ . }}</span></li>{{ end }}
           {{ with .Params.category }}<li><i class="fa-solid fa-tag" aria-hidden="true"></i><span><strong>Category:</strong> {{ . }}</span></li>{{ end }}
         </ul>
         {{ if and (eq .Params.status "Open") .Params.registrationUrl }}
           <a class="g-btn g-btn--primary" href="{{ partial "rel-href.html" .Params.registrationUrl }}"{{ if hasPrefix .Params.registrationUrl "http" }} target="_blank" rel="noopener"{{ end }}>{{ .Params.registrationLabel | default "Register now" }} <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
         {{ else if eq .Params.status "Completed" }}
-          <div class="e-callout"><i class="fa-solid fa-circle-check" aria-hidden="true"></i><div>This programme has concluded. Browse current programs for what is coming up next.</div></div>
+          <div class="e-callout"><i class="fa-solid fa-circle-check" aria-hidden="true"></i><div>This programme has concluded. Browse current programmes for what is coming up next.</div></div>
         {{ else if eq .Params.status "Upcoming" }}
           <div class="e-callout"><i class="fa-regular fa-clock" aria-hidden="true"></i><div>Registration details will be announced soon. Follow <a href="https://www.instagram.com/elescousim" target="_blank" rel="noopener">@elescousim</a> for updates.</div></div>
         {{ end }}
-        <a class="g-btn g-btn--outline" href="{{ partial "rel-href.html" "/programs/" }}"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> All programs</a>
+        <a class="g-btn g-btn--outline" href="{{ partial "rel-href.html" "/programs/" }}"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> All programmes</a>
       </aside>
     </div>
     {{ with .Content }}<div class="g-prose" style="margin-top:var(--space-5);max-width:56rem">{{ . }}</div>{{ end }}

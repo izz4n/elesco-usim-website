@@ -1,6 +1,6 @@
 +++
 title = "Home"
-description = "ELESCO FKAB USIM is the official Electrical & Electronic Student Council of the Faculty of Engineering & Built Environment, Universiti Sains Islam Malaysia — programmes, announcements, leadership, gallery and strategic partners."
+description = "ELESCO FKAB USIM is the official Electrical & Electronic Student Council of the Faculty of Engineering & Built Environment, Universiti Sains Islam Malaysia - programmes, announcements, leadership, gallery and strategic partners."
 
 sections = [
   "hero",
@@ -18,17 +18,12 @@ sections = [
 [hero]
   eyebrow = "Electrical & Electronic Student Council · FKAB USIM"
   title = "ELESCO"
-  lead = "The official student council for Electrical & Electronic Engineering at FKAB USIM — representing students, developing engineers, and connecting faculty, industry and community through Naqli + Aqli values."
+  lead = "The official student council for Electrical & Electronic Engineering at FKAB USIM - representing students, developing engineers, and connecting faculty, industry and community through Naqli + Aqli values."
   image = "images/ELESCO_HERO.png"
   imageAlt = "ELESCO FKAB USIM council identity artwork"
   location = "Faculty of Engineering & Built Environment, Universiti Sains Islam Malaysia · Nilai, Negeri Sembilan"
-  tags = [
-    "Naqli + Aqli engineering",
-    "Student representation since 2018",
-    "EPEXS & GISO flagships"
-  ]
   [[hero.ctas]]
-    label = "Explore Programs"
+    label = "Explore Programmes"
     url = "/programs/"
     variant = "primary"
     icon = "fa-solid fa-calendar-days"
@@ -48,45 +43,41 @@ sections = [
   value = "2"
   label = "Flagship platforms (EPEXS & GISO)"
 [[stats]]
-  value = "8+ Years"
-  label = "Student representation at FKAB (since 2018)"
+  value = "2018"
+  label = "Representing EEE students at FKAB since"
 
 [about]
-  eyebrow = "About ELESCO"
-  title = "A student council built around four commitments"
+  title = "About the council"
   ctaLabel = "More about ELESCO"
   ctaUrl = "/about/"
   body = [
     "ELESCO is the official Electrical & Electronic Student Council of the Faculty of Engineering & Built Environment (FKAB), Universiti Sains Islam Malaysia. We represent students in the Bachelor of Electronic Engineering (QK86) and Bachelor of Electrical Engineering (QK87) programmes.",
-    "Our work combines academic welfare, technical development and community engagement — shaped by USIM's Naqli and Aqli integration and sustained by strong records so every incoming committee can build on what came before."
+    "Our work combines academic welfare, technical development and community engagement - shaped by USIM's Naqli and Aqli integration and sustained by strong records so every incoming committee can build on what came before."
   ]
 
 [[pillars]]
   icon = "fa-solid fa-bullhorn"
   title = "Represent"
-  body = "Championing the student voice through welfare channels and transparent communication with FKAB management."
+  body = "Academic and welfare matters raised with FKAB through clear, documented channels."
 [[pillars]]
   icon = "fa-solid fa-microchip"
   title = "Develop"
-  body = "Building technical readiness, leadership skills and innovation through EPEXS, workshops and peer learning."
+  body = "Technical workshops, peer learning and EPEXS, our final-year project showcase."
 [[pillars]]
   icon = "fa-solid fa-globe"
   title = "Connect"
-  body = "Bridging students, faculty, alumni, industry and communities through partnerships and GISO outreach missions."
+  body = "Industry talks, alumni networks and GISO outreach missions."
 [[pillars]]
   icon = "fa-solid fa-folder-tree"
   title = "Sustain"
-  body = "Documenting programmes, decisions and institutional memory so every new session starts stronger."
+  body = "Records, handover notes and archives so each new session builds on the last."
 
 [leadershipHead]
-  eyebrow = "Leadership"
-  title = "Meet the 2026/2027 council"
-  lead = "The students representing, developing and connecting the FKAB EEE community."
+  title = "Majlis Tertinggi 2026/2027"
+  lead = "Top office bearers for the current session. The full Executive Committee and past sessions are on the Leadership page."
 
 [getInvolved]
-  eyebrow = "Get Involved"
-  title = "Stay connected with ELESCO FKAB USIM"
-  lead = "Whether you are a student looking for your next programme or an organisation hoping to collaborate, there is a place for you here."
+  title = "Get involved with ELESCO"
 
   [getInvolved.students]
     title = "For Students"
@@ -104,7 +95,7 @@ sections = [
       url = "https://www.tiktok.com/@elescousim"
       variant = "outline"
     [[getInvolved.students.ctas]]
-      label = "Open programs"
+      label = "Open programmes"
       icon = "fa-solid fa-calendar-days"
       url = "/programs/"
       variant = "ghost"

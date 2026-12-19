@@ -1,4 +1,6 @@
 +++
+draft = true
+sample = true
 title = "EPEXS 2027: Engineering Project Exhibition & Symposium"
 date = 2027-02-20T08:00:00+08:00
 description = "ELESCO's annual showcase of final-year and capstone engineering projects, judged by academic and industry panels."

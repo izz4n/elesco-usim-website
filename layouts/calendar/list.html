@@ -1,0 +1,351 @@
+{{ define "main" }}
+{{ partial "page-hero.html" (dict "backHref" "/" "backLabel" "Back to home" "title" .Title "lead" (.Params.lead | default .Description)) }}
+{{- /* Timeline of every dated page outside the calendar itself. Months are
+       newest-first (upcoming items at the top, then the archive), days and
+       entries within a month ascend. Drafts stay hidden unless building
+       with -D / --buildDrafts, matching the rest of the site. */ -}}
+{{- $groupLabels := dict "programs" "Programme" "announcements" "Announcement" "gallery" "Gallery" "epexs" "EPEXS" "giso" "GISO" -}}
+{{- $groupMap := dict "programs" "programs" "announcements" "announcements" "gallery" "gallery" "epexs" "flagships" "giso" "flagships" -}}
+{{- $items := slice -}}
+{{- range site.RegularPages -}}
+  {{- if and (ne .Section "calendar") (not .Date.IsZero) -}}
+    {{- $items = $items | append . -}}
+  {{- end -}}
+{{- end -}}
+{{- $months := slice -}}
+{{- range sort $items "Date" "desc" -}}
+  {{- $key := .Date.Format "2006-01" -}}
+  {{- if not (in $months $key) -}}{{- $months = $months | append $key -}}{{- end -}}
+{{- end -}}
+<section class="g-bg-white g-section">
+  <div class="g-container">
+    {{ with .Content }}<div class="g-prose" style="margin-bottom:var(--space-5);max-width:52rem">{{ . }}</div>{{ end }}
+    {{ if $items }}
+    <div class="e-cal" data-calendar>
+      <div class="e-cal__toolbar">
+        <div class="e-filters e-cal__filters" role="group" aria-label="Filter timeline by type" data-calendar-filters hidden>
+          <button type="button" class="g-filter is-active" data-calendar-filter="all" aria-pressed="true">All</button>
+          <button type="button" class="g-filter" data-calendar-filter="programs" aria-pressed="false">Programmes</button>
+          <button type="button" class="g-filter" data-calendar-filter="announcements" aria-pressed="false">Announcements</button>
+          <button type="button" class="g-filter" data-calendar-filter="gallery" aria-pressed="false">Gallery</button>
+          <button type="button" class="g-filter" data-calendar-filter="flagships" aria-pressed="false">Flagships</button>
+        </div>
+        <nav class="e-cal__jump" aria-label="Jump to month">
+          {{ range $months }}
+          <a href="#month-{{ . }}" data-calendar-jump="{{ . }}">{{ (time.AsTime (printf "%s-01" .)).Format "January 2006" }}</a>
+          {{ end }}
+        </nav>
+      </div>
+
+      <div class="e-cal__panel" data-calendar-panel hidden>
+        <div class="e-cal__panel-head">
+          <button type="button" class="e-cal__nav" data-calendar-prev aria-label="Previous month with entries" data-tooltip="Previous month">
+            <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
+          </button>
+          <h2 class="e-cal__panel-title" data-calendar-title>Calendar</h2>
+          <button type="button" class="e-cal__nav" data-calendar-next aria-label="Next month with entries" data-tooltip="Next month">
+            <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+          </button>
+        </div>
+        <table class="e-cal-grid">
+          <caption class="e-cal-grid__caption" data-calendar-caption>Month calendar</caption>
+          <thead>
+            <tr>
+              <th scope="col"><abbr title="Monday">Mon</abbr></th>
+              <th scope="col"><abbr title="Tuesday">Tue</abbr></th>
+              <th scope="col"><abbr title="Wednesday">Wed</abbr></th>
+              <th scope="col"><abbr title="Thursday">Thu</abbr></th>
+              <th scope="col"><abbr title="Friday">Fri</abbr></th>
+              <th scope="col"><abbr title="Saturday">Sat</abbr></th>
+              <th scope="col"><abbr title="Sunday">Sun</abbr></th>
+            </tr>
+          </thead>
+          <tbody data-calendar-grid-body></tbody>
+        </table>
+        <p class="e-cal__panel-hint">Days with entries link to that day in the timeline below.</p>
+        <p class="e-cal__sr" data-calendar-status aria-live="polite"></p>
+      </div>
+
+      <p class="e-empty" data-calendar-empty hidden>No entries match this filter.</p>
+      <ol class="e-cal__months">
+        {{ range $months }}
+        {{- $monthKey := . -}}
+        {{- $monthPages := slice -}}
+        {{- range $items -}}
+          {{- if eq (.Date.Format "2006-01") $monthKey -}}{{- $monthPages = $monthPages | append . -}}{{- end -}}
+        {{- end -}}
+        {{- $monthPages = sort $monthPages "Date" "asc" -}}
+        {{- $monthLabel := (index $monthPages 0).Date.Format "January 2006" -}}
+        {{- $days := slice -}}
+        {{- range $monthPages -}}
+          {{- $dayKey := .Date.Format "2006-01-02" -}}
+          {{- if not (in $days $dayKey) -}}{{- $days = $days | append $dayKey -}}{{- end -}}
+        {{- end -}}
+        <li class="e-cal__month" id="month-{{ $monthKey }}" data-calendar-month="{{ $monthKey }}">
+          <h2 class="e-cal__month-title">{{ $monthLabel }}</h2>
+          {{ range $days }}
+          {{- $dayKey := . -}}
+          {{- $dayPages := slice -}}
+          {{- range $monthPages -}}
+            {{- if eq (.Date.Format "2006-01-02") $dayKey -}}{{- $dayPages = $dayPages | append . -}}{{- end -}}
+          {{- end -}}
+          {{- $d0 := index $dayPages 0 -}}
+          <article class="e-cal__day" id="day-{{ $dayKey }}" data-calendar-day>
+            <header class="e-cal__day-head">
+              <time class="e-cal__day-date" datetime="{{ $dayKey }}">
+                <span class="e-cal__day-num">{{ $d0.Date.Format "2" }}</span>
+                <span class="e-cal__day-mon">{{ $d0.Date.Format "Jan" }}</span>
+                <span class="e-cal__day-wd">{{ $d0.Date.Format "Monday" }}</span>
+              </time>
+            </header>
+            <ul class="e-cal__entries">
+              {{ range $dayPages }}
+              {{- $group := index $groupMap .Section | default .Section -}}
+              {{- $label := index $groupLabels .Section | default (.Section | humanize) -}}
+              <li class="e-cal__entry" data-calendar-entry data-calendar-group="{{ $group }}">
+                <div class="e-cal__entry-head">
+                  <span class="g-badge g-badge--soft">{{ $label }}</span>
+                  <h3 class="e-cal__entry-title"><a href="{{ .RelPermalink }}">{{ .Title }}</a></h3>
+                </div>
+                {{ with .Params.venue }}<p class="e-meta e-cal__meta"><span class="e-meta__item"><i class="fa-solid fa-location-dot" aria-hidden="true"></i>{{ . }}</span></p>{{ end }}
+                {{ with (.Description | default (.Summary | plainify | truncate 150)) }}<p class="e-cal__text">{{ . }}</p>{{ end }}
+              </li>
+              {{ end }}
+            </ul>
+          </article>
+          {{ end }}
+        </li>
+        {{ end }}
+      </ol>
+    </div>
+    {{ else }}
+      <p class="e-empty">No dated items have been published yet.</p>
+    {{ end }}
+  </div>
+</section>
+{{ if $items }}
+<script>
+  (function () {
+    var root = document.querySelector("[data-calendar]");
+    if (!root) return;
+    var filterBar = root.querySelector("[data-calendar-filters]");
+    var buttons = Array.prototype.slice.call(root.querySelectorAll("[data-calendar-filter]"));
+    var entries = Array.prototype.slice.call(root.querySelectorAll("[data-calendar-entry]"));
+    var days = Array.prototype.slice.call(root.querySelectorAll("[data-calendar-day]"));
+    var months = Array.prototype.slice.call(root.querySelectorAll("[data-calendar-month]"));
+    var jumps = Array.prototype.slice.call(root.querySelectorAll("[data-calendar-jump]"));
+    var empty = root.querySelector("[data-calendar-empty]");
+    if (!filterBar || !buttons.length) return;
+    filterBar.hidden = false;
+
+    var panel = root.querySelector("[data-calendar-panel]");
+    var gridBody = root.querySelector("[data-calendar-grid-body]");
+    var titleEl = root.querySelector("[data-calendar-title]");
+    var captionEl = root.querySelector("[data-calendar-caption]");
+    var statusEl = root.querySelector("[data-calendar-status]");
+    var prevBtn = root.querySelector("[data-calendar-prev]");
+    var nextBtn = root.querySelector("[data-calendar-next]");
+    var MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+    var dayEls = {};
+    days.forEach(function (day) { dayEls[day.id.replace(/^day-/, "")] = day; });
+
+    var currentFilter = "all";
+    var viewMonth = null;
+
+    function pad(n) { return n < 10 ? "0" + n : "" + n; }
+    function monthOf(key) { return key.slice(0, 7); }
+    function partsOf(monthKey) {
+      var p = monthKey.split("-");
+      return { y: parseInt(p[0], 10), m: parseInt(p[1], 10) };
+    }
+    function monthLabel(monthKey) {
+      var p = partsOf(monthKey);
+      return MONTHS[p.m - 1] + " " + p.y;
+    }
+    function monthNumber(monthKey) {
+      var p = partsOf(monthKey);
+      return p.y * 12 + (p.m - 1);
+    }
+    function todayKey() {
+      var d = new Date();
+      return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+    }
+    function thisMonth() {
+      var d = new Date();
+      return d.getFullYear() + "-" + pad(d.getMonth() + 1);
+    }
+    function humanDate(key) {
+      var p = key.split("-");
+      return new Date(parseInt(p[0], 10), parseInt(p[1], 10) - 1, parseInt(p[2], 10))
+        .toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+    }
+    function hashMonth() {
+      var h = window.location.hash || "";
+      var dayMatch = h.match(/^#day-(\d{4}-\d{2})-\d{2}$/);
+      if (dayMatch && dayEls[h.slice(5)]) return dayMatch[1];
+      var monthMatch = h.match(/^#month-(\d{4}-\d{2})$/);
+      if (monthMatch) return monthMatch[1];
+      return null;
+    }
+    function dayMapFor(filter) {
+      var map = {};
+      entries.forEach(function (entry) {
+        if (filter !== "all" && entry.getAttribute("data-calendar-group") !== filter) return;
+        var dayEl = entry.closest("[data-calendar-day]");
+        if (!dayEl) return;
+        var key = dayEl.id.replace(/^day-/, "");
+        if (!map[key]) map[key] = { total: 0 };
+        map[key].total++;
+      });
+      return map;
+    }
+    function availableMonths(map) {
+      var seen = {};
+      var list = [];
+      Object.keys(map).forEach(function (key) {
+        var m = monthOf(key);
+        if (!seen[m]) { seen[m] = true; list.push(m); }
+      });
+      return list.sort();
+    }
+    function defaultMonth() {
+      var fromHash = hashMonth();
+      if (fromHash) return fromHash;
+      var avail = availableMonths(dayMapFor(currentFilter));
+      if (!avail.length) return thisMonth();
+      var now = thisMonth();
+      if (avail.indexOf(now) !== -1) return now;
+      return avail[avail.length - 1];
+    }
+
+    function renderCalendar() {
+      if (!panel || !gridBody) return;
+      var map = dayMapFor(currentFilter);
+      var avail = availableMonths(map);
+      if (!viewMonth) viewMonth = defaultMonth();
+      if (avail.length && avail.indexOf(viewMonth) === -1) {
+        var target = avail[0];
+        var best = Math.abs(monthNumber(viewMonth) - monthNumber(avail[0]));
+        avail.forEach(function (m) {
+          var diff = Math.abs(monthNumber(viewMonth) - monthNumber(m));
+          if (diff < best) { best = diff; target = m; }
+        });
+        viewMonth = target;
+      }
+      var p = partsOf(viewMonth);
+      var label = monthLabel(viewMonth);
+      if (titleEl) titleEl.textContent = label;
+      if (captionEl) captionEl.textContent = label + " calendar";
+
+      var firstDow = (new Date(p.y, p.m - 1, 1).getDay() + 6) % 7;
+      var totalDays = new Date(p.y, p.m, 0).getDate();
+      var today = todayKey();
+      var hash = window.location.hash || "";
+      var cells = [];
+      var eventDays = 0;
+      var i;
+      for (i = 0; i < firstDow; i++) {
+        cells.push('<td class="e-cal-grid__cell"><span class="e-cal-grid__blank" aria-hidden="true"></span></td>');
+      }
+      for (var d = 1; d <= totalDays; d++) {
+        var key = viewMonth + "-" + pad(d);
+        var info = map[key];
+        var isToday = key === today;
+        var isTarget = hash === "#day-" + key;
+        var inner;
+        if (info) {
+          eventDays++;
+          var aria = humanDate(key) + ", " + info.total + (info.total === 1 ? " entry" : " entries") + ", view in timeline" + (isToday ? " (today)" : "");
+          inner = '<a class="e-cal-grid__day is-event' + (info.total > 1 ? " is-multi" : "") + (isToday ? " is-today" : "") + (isTarget ? " is-target" : "") +
+            '" href="#day-' + key + '"' + (isToday ? ' aria-current="date"' : "") + ' aria-label="' + aria + '">' +
+            '<span class="e-cal-grid__num">' + d + '</span>' +
+            '<span class="e-cal-grid__mark" aria-hidden="true">' + (info.total > 1 ? info.total : "") + '</span></a>';
+        } else {
+          inner = '<span class="e-cal-grid__day' + (isToday ? " is-today" : "") + '"' + (isToday ? ' aria-current="date"' : "") + '>' +
+            '<span class="e-cal-grid__num">' + d + '</span></span>';
+        }
+        cells.push('<td class="e-cal-grid__cell">' + inner + '</td>');
+      }
+      while (cells.length % 7 !== 0) {
+        cells.push('<td class="e-cal-grid__cell"><span class="e-cal-grid__blank" aria-hidden="true"></span></td>');
+      }
+      var html = "";
+      for (i = 0; i < cells.length; i += 7) {
+        html += "<tr>" + cells.slice(i, i + 7).join("") + "</tr>";
+      }
+      gridBody.innerHTML = html;
+      var idx = avail.indexOf(viewMonth);
+      if (prevBtn) prevBtn.disabled = !(idx > 0);
+      if (nextBtn) nextBtn.disabled = !(idx !== -1 && idx < avail.length - 1);
+      if (statusEl) {
+        statusEl.textContent = eventDays
+          ? label + ", " + eventDays + (eventDays === 1 ? " day" : " days") + " with entries"
+          : label + ", no entries";
+      }
+    }
+
+    function stepMonth(delta) {
+      var avail = availableMonths(dayMapFor(currentFilter));
+      var idx = avail.indexOf(viewMonth);
+      if (idx === -1) return;
+      var next = idx + delta;
+      if (next < 0 || next >= avail.length) return;
+      viewMonth = avail[next];
+      renderCalendar();
+    }
+    if (prevBtn) prevBtn.addEventListener("click", function () { stepMonth(-1); });
+    if (nextBtn) nextBtn.addEventListener("click", function () { stepMonth(1); });
+
+    function apply(filter) {
+      currentFilter = filter;
+      var visibleTotal = 0;
+      entries.forEach(function (entry) {
+        var match = filter === "all" || entry.getAttribute("data-calendar-group") === filter;
+        entry.hidden = !match;
+        if (match) visibleTotal++;
+      });
+      days.forEach(function (day) {
+        var dayEntries = Array.prototype.slice.call(day.querySelectorAll("[data-calendar-entry]"));
+        day.hidden = !dayEntries.some(function (entry) { return !entry.hidden; });
+      });
+      var hiddenMonths = {};
+      months.forEach(function (month) {
+        var monthDays = Array.prototype.slice.call(month.querySelectorAll("[data-calendar-day]"));
+        var visible = monthDays.some(function (day) { return !day.hidden; });
+        month.hidden = !visible;
+        if (!visible) hiddenMonths[month.getAttribute("data-calendar-month")] = true;
+      });
+      jumps.forEach(function (jump) {
+        jump.hidden = !!hiddenMonths[jump.getAttribute("data-calendar-jump")];
+      });
+      if (empty) empty.hidden = visibleTotal > 0;
+      renderCalendar();
+    }
+
+    buttons.forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var filter = btn.getAttribute("data-calendar-filter");
+        buttons.forEach(function (b) {
+          var active = b === btn;
+          b.classList.toggle("is-active", active);
+          b.setAttribute("aria-pressed", active ? "true" : "false");
+        });
+        apply(filter);
+      });
+    });
+
+    window.addEventListener("hashchange", function () {
+      var fromHash = hashMonth();
+      if (fromHash) viewMonth = fromHash;
+      renderCalendar();
+    });
+
+    if (panel) {
+      panel.hidden = false;
+      viewMonth = defaultMonth();
+      renderCalendar();
+    }
+  })();
+</script>
+{{ end }}
+{{ end }}

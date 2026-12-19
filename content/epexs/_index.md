@@ -15,8 +15,6 @@ posterAlt = "EPEXS 2027 poster placeholder"
 blurb = "Final-year and capstone teams present working prototypes and research to academic and industry panels, with awards for innovation and impact."
 chips = ["Final Year Projects", "Industry Panel", "Innovation Awards"]
 archiveTitle = "Past editions"
-registrationUrl = "/announcements/epexs-2027-call-for-project-entries/"
-registrationLabel = "Call for entries"
 +++
 
 EPEXS gives future electrical and electronic engineers a professional stage to present their work. Each edition brings together graduating students, academic supervisors, alumni and industry guests for a full-day exhibition and symposium.

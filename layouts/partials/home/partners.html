@@ -1,15 +1,20 @@
-{{- with hugo.Data.partners }}
+{{- $showSample := site.Params.showSampleData | default false -}}
+{{- $partners := hugo.Data.partners -}}
+{{- if not $showSample -}}{{- $partners = where $partners "sample" "!=" true -}}{{- end -}}
+{{- with $partners }}
 <section class="g-bg-white g-section">
   <div class="g-container">
     <div class="e-section-head e-section-head--center">
-      <span class="g-eyebrow">Strategic Partners</span>
-      <h2>Collaborating for stronger engineering education</h2>
-      <p class="g-lead">We work with the faculty, industry and community organisations to open doors for FKAB engineering students.</p>
+      <h2>Partners &amp; collaborators</h2>
+      <p class="g-lead">Institutions and organisations working with ELESCO on programmes and student opportunities.</p>
     </div>
     <div class="e-partners" style="margin-top:var(--space-5)">
       {{ range . }}
+      {{- $logo := .logo | default "" -}}
       <article class="e-partner">
-        <img src="{{ partial "rel-src.html" (.logo | default "/images/placeholders/partner-logo.svg") }}" alt="{{ .alt | default (printf "%s logo placeholder" .name) }}" loading="lazy">
+        {{- if and $logo (not (in $logo "/placeholders/")) }}
+        <img src="{{ partial "rel-src.html" $logo }}" alt="{{ .alt | default (printf "%s logo" .name) }}" loading="lazy">
+        {{- end }}
         <h3>{{ .name }}</h3>
         {{ with .category }}<span class="g-badge g-badge--soft">{{ . }}</span>{{ end }}
         {{ with .role }}<p style="margin:0;font-size:var(--text-sm);color:var(--text-muted)">{{ . }}</p>{{ end }}

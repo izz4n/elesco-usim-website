@@ -1,13 +1,19 @@
 {{ define "main" }}
-{{- $eyebrow := "Gallery" -}}
-{{- with .Params.session }}{{ $eyebrow = printf "Gallery · Session %s" . }}{{ end -}}
-{{ partial "page-hero.html" (dict "backHref" "/gallery/" "backLabel" "All galleries" "eyebrow" $eyebrow "title" .Title "lead" (.Description | default .Params.lead)) }}
+{{ partial "page-hero.html" (dict "backHref" "/gallery/" "backLabel" "All galleries" "title" .Title "lead" (.Description | default .Params.lead)) }}
 <section class="g-bg-white g-section">
   <div class="g-container">
+    <div class="e-meta" style="margin-bottom:var(--space-4)">
+      {{ if not .Date.IsZero }}{{ partial "date-link.html" (dict "date" .Date "format" "2 January 2006" "class" "e-meta__item e-date-link") }}{{ end }}
+      {{ with .Params.session }}<span class="e-meta__item"><i class="fa-regular fa-folder-open" aria-hidden="true"></i>{{ . }}</span>{{ end }}
+    </div>
     {{ partial "carousel.html" (dict "photos" .Params.photos "title" .Title) }}
+    {{ partial "carousel-assets.html" . }}
     {{ with .Content }}<div class="g-article g-prose" style="margin-top:var(--space-4)">{{ . }}</div>{{ end }}
     <div class="g-row" style="margin-top:var(--space-4)">
       <a class="g-btn g-btn--outline" href="{{ partial "rel-href.html" "/gallery/" }}"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> All galleries</a>
+      {{ with .Params.archiveUrl }}
+      <a class="g-btn g-btn--outline" href="{{ partial "rel-href.html" . }}">Event archive <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+      {{ end }}
     </div>
   </div>
 </section>

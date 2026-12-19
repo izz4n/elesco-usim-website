@@ -1,5 +1,12 @@
+{{- $showSample := site.Params.showSampleData | default false -}}
 {{- $sessions := slice -}}
-{{- range $k, $v := hugo.Data.leadership }}{{ $sessions = $sessions | append $v }}{{ end -}}
+{{- range $k, $v := hugo.Data.leadership -}}
+  {{- $s := $v -}}
+  {{- if and (not $showSample) $s.sample -}}
+    {{- $s = merge $s (dict "mt" slice "exco" slice) -}}
+  {{- end -}}
+  {{- $sessions = $sessions | append $s -}}
+{{- end -}}
 {{- $sessions = sort $sessions "sort_order" "desc" -}}
 {{- if $sessions }}{{ with index $sessions 0 }}
 {{- $head := $.Params.leadershipHead | default dict -}}
@@ -7,22 +14,20 @@
   <div class="g-container">
     <div class="e-head-row">
       <div class="e-section-head">
-        <span class="g-eyebrow">{{ $head.eyebrow | default "Leadership" }}</span>
-        <h2>{{ $head.title | default "Meet the council" }}</h2>
-        <p class="g-lead">Session {{ .session }}{{ with $head.lead }} · {{ . }}{{ end }}</p>
+        <span class="g-eyebrow">Session {{ .session }}</span>
+        <h2>{{ $head.title | default "Majlis Tertinggi" }}</h2>
+        {{ with $head.lead }}<p class="g-lead">{{ . }}</p>{{ end }}
       </div>
-      <a class="g-btn g-btn--ghost" href="{{ partial "rel-href.html" "/leadership/" }}">All sessions &amp; council <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+      <a class="g-btn g-btn--ghost" href="{{ partial "rel-href.html" "/leadership/" }}">Full council &amp; past sessions <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
     </div>
     {{ with .mt }}
-    <h3 class="e-board__subhead" style="margin-top:var(--space-4)">Majlis Tertinggi (MT)</h3>
-    <div class="e-grid-3">
-      {{ range . }}{{ partial "member-card.html" (dict "member" . "level" "h4") }}{{ end }}
+    <div class="e-grid-3" style="margin-top:var(--space-4)">
+      {{ range . }}{{ partial "member-card.html" (dict "member" . "level" "h3") }}{{ end }}
     </div>
-    {{ end }}
-    {{ with .exco }}
-    <h3 class="e-board__subhead" style="margin-top:1.75rem">Executive Committee (Exco)</h3>
-    <div class="e-grid-3">
-      {{ range . }}{{ partial "member-card.html" (dict "member" . "level" "h4") }}{{ end }}
+    {{ else }}
+    <div class="e-empty" style="margin-top:var(--space-4)">
+      <p>The {{ .session }} Majlis Tertinggi roster will be published after handover.</p>
+      <p>Follow <a href="https://www.instagram.com/elescousim" target="_blank" rel="noopener">@elescousim</a> for updates.</p>
     </div>
     {{ end }}
   </div>

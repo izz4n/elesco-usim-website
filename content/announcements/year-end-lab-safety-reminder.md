@@ -1,4 +1,6 @@
 +++
+draft = true
+sample = true
 title = "Year-End Reminder: Lab Safety and Equipment Return"
 date = 2026-12-15T09:00:00+08:00
 description = "A reminder for FKAB EEE students to clear laboratory benches, return borrowed instruments and report faulty equipment before the semester break."
